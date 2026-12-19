@@ -156,7 +156,7 @@ export function MobileBar() {
         <button
           onClick={() => submit("UP")}
           disabled={insufficient || running}
-          className="flex h-[52px] items-center justify-center gap-1.5 bg-buy text-[15px] font-semibold text-white transition-colors active:bg-buy-hover disabled:opacity-40"
+          className="skin-round flex h-[52px] items-center justify-center gap-1.5 bg-buy text-[15px] font-semibold text-white transition-colors active:bg-buy-hover disabled:opacity-40"
         >
           <ArrowUp className="h-4 w-4" aria-hidden />
           Buy
@@ -164,7 +164,7 @@ export function MobileBar() {
         <button
           onClick={() => submit("DOWN")}
           disabled={insufficient || running}
-          className="flex h-[52px] items-center justify-center gap-1.5 bg-sell text-[15px] font-semibold text-white transition-colors active:bg-sell-hover disabled:opacity-40"
+          className="skin-round flex h-[52px] items-center justify-center gap-1.5 bg-sell text-[15px] font-semibold text-white transition-colors active:bg-sell-hover disabled:opacity-40"
         >
           <ArrowDown className="h-4 w-4" aria-hidden />
           Sell

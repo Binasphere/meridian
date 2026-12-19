@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { useBrandLabel } from "@/lib/useDomainLabel";
+import { currentSkin } from "@/lib/sites";
 
 /**
  * The wordmark: a mark that is the same everywhere, and a name that is not.
@@ -31,6 +32,9 @@ export function Wordmark({
   showMark?: boolean;
 }) {
   const domain = useBrandLabel();
+  // promax skin: "CANDIX FX" — bold caps, the trailing "fx" in green.
+  const promax = domain !== null && currentSkin() === "promax";
+  const match = promax ? /^(.*?)(fx)$/i.exec(domain ?? "") : null;
   return (
     <span className={cn("flex items-center gap-2 text-ink", className)}>
       {showMark ? (
@@ -78,7 +82,13 @@ export function Wordmark({
           // as the page loads is noise.
           aria-label={domain ?? undefined}
         >
-          {domain}
+          {promax && match ? (
+            <span className="font-extrabold uppercase tracking-tight">
+              {match[1]} <span className="text-up">{match[2]}</span>
+            </span>
+          ) : (
+            domain
+          )}
         </span>
       ) : null}
     </span>

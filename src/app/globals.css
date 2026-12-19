@@ -230,6 +230,85 @@
   --chart-border: rgba(14, 20, 34, 0.1);
 }
 
+/* ==========================================================================
+   Skin: promax  (candixfx.com, barsfx.com)
+   ==========================================================================
+
+   Stamped on <html> by SKIN_BOOT_SCRIPT (lib/sites.ts). Modelled on the
+   promaxfx.com terminal: deep navy instead of warm graphite, soft 10px corners,
+   a green accent, and a vertical buy/sell sentiment bar beside the chart.
+
+   It only re-points tokens, so every surface — including the stake area, which
+   is deliberately unchanged in structure — picks up the new background for
+   free. Dark only: the light theme keeps its own tokens. */
+
+:root[data-skin="promax"]:not([data-theme="light"]) {
+  --color-base: #070b14;
+  --color-surface-1: #0a0f1c;
+  --color-surface-2: #0c1220;
+  --color-surface-3: #141c2e;
+  --color-surface-4: #1b2438;
+
+  --color-ink: #f3f4f6;
+  --color-ink-secondary: #b4bccb;
+  --color-ink-muted: #8089a0;
+  --color-ink-faint: #5b6478;
+
+  --color-line: #1c2536;
+  --color-line-strong: #374151;
+
+  --color-accent: #22c55e;
+  --color-accent-soft: #22c55e1f;
+  --color-cash: #16a34a;
+  --color-cash-hover: #15803d;
+
+  --chart-grid: rgba(148, 163, 184, 0.05);
+  --chart-border: #1c2536;
+}
+
+:root[data-skin="promax"] {
+  --radius-panel: 10px;
+}
+
+/* Rounded surfaces: panels, the chart card, the buy/sell commits, the header
+   chips. Opt-in per element, so the stake field and the admin console keep
+   their square corners. */
+:root[data-skin="promax"] .skin-round {
+  border-radius: 10px;
+}
+:root[data-skin="promax"] .panel,
+:root[data-skin="promax"] .panel-flat {
+  overflow: hidden;
+}
+
+/* The buy/sell sentiment bar. A 6px pill split by share, with the percentages
+   capped above and below it, like promaxfx.com's right-hand rail. */
+.sentiment-rail {
+  display: flex;
+  width: 34px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sentiment-track {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  width: 6px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.sentiment-track > i {
+  display: block;
+  transition: flex-basis 600ms var(--ease-out-quint);
+}
+
 @layer base {
   * {
     border-color: var(--color-line);

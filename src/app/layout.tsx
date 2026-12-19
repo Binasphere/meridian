@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { SKIN_BOOT_SCRIPT } from "@/lib/sites";
 import "./globals.css";
 
 /**
@@ -119,6 +120,8 @@ export default function RootLayout({
         {/* Reads the saved theme before first paint, so a dark-mode reload
             never flashes light (or the reverse). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Same idea for the per-domain skin (see `Skin` in lib/sites.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SKIN_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-dvh bg-base text-ink antialiased">
         {children}

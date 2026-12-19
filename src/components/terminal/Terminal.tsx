@@ -23,6 +23,8 @@ import { BottomTabs } from "./BottomTabs";
 import { Overlays } from "./Overlays";
 import { SettlementDriver } from "./SettlementDriver";
 import { TradeCountdown } from "./TradeCountdown";
+import { SentimentBar } from "./SentimentBar";
+import { currentSkin } from "@/lib/sites";
 
 /**
  * The terminal.
@@ -85,6 +87,8 @@ export function Terminal() {
   if (linkPending) return <LinkNumberScreen />;
 
   const spec = instrumentOrDefault(symbol);
+  // Safe to read here: the early returns above hold everything until mounted.
+  const promax = currentSkin() === "promax";
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-base">
@@ -98,7 +102,13 @@ export function Terminal() {
           leave — on every phone height the controls stay pinned to the bottom
           and the candles get the rest. On `lg` the ticket and the lists sit
           beside it instead of under it. */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-px bg-line lg:grid-cols-[272px_minmax(0,1fr)_300px]">
+      <div
+        className={
+          promax
+            ? "grid min-h-0 flex-1 grid-cols-1 gap-2 bg-base p-2 lg:grid-cols-[272px_minmax(0,1fr)_300px]"
+            : "grid min-h-0 flex-1 grid-cols-1 gap-px bg-line lg:grid-cols-[272px_minmax(0,1fr)_300px]"
+        }
+      >
         {/* --- Markets ------------------------------------------------------ */}
         <Panel
           flat
@@ -108,7 +118,13 @@ export function Terminal() {
         </Panel>
 
         {/* --- Chart + positions -------------------------------------------- */}
-        <div className="grid min-h-0 grid-rows-[minmax(0,1fr)] gap-px bg-line lg:grid-rows-[minmax(0,1fr)_220px]">
+        <div
+          className={
+            promax
+              ? "grid min-h-0 grid-rows-[minmax(0,1fr)] gap-2 lg:grid-rows-[minmax(0,1fr)_220px]"
+              : "grid min-h-0 grid-rows-[minmax(0,1fr)] gap-px bg-line lg:grid-rows-[minmax(0,1fr)_220px]"
+          }
+        >
           <Panel flat className="flex min-h-0 flex-col overflow-hidden border-0">
             <MarketHeader
               spec={spec}
@@ -118,7 +134,8 @@ export function Terminal() {
               chartStyle={chartStyle}
               onChartStyleChange={setChartStyle}
             />
-            <div className={`relative min-h-0 flex-1 ${chartStyle === "area" ? "chart-as-line" : ""}`}>
+            <div className="flex min-h-0 flex-1">
+            <div className={`relative min-h-0 min-w-0 flex-1 ${chartStyle === "area" ? "chart-as-line" : ""}`}>
               {/* The skyline, behind the transparent canvas: clear of the time
                   axis below and the price axis on the right, ink on light and
                   paper on dark. The same artwork and placement as orbis. */}
@@ -134,6 +151,8 @@ export function Terminal() {
                 openTrades={openTrades}
                 theme={theme}
               />
+            </div>
+            {promax ? <SentimentBar symbol={symbol} /> : null}
             </div>
           </Panel>
 

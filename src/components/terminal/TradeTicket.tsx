@@ -231,7 +231,7 @@ function DirectionButton({
       disabled={disabled}
       size="lg"
       className={cn(
-        "h-[52px] flex-col gap-0 rounded-none border font-semibold",
+        "skin-round h-[52px] flex-col gap-0 rounded-none border font-semibold",
         // Both directions get identical visual weight. Neither is "primary".
         // Deep, solid fills rather than soft tints — see --color-buy/--color-sell.
         isUp

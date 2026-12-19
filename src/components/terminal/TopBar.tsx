@@ -87,7 +87,7 @@ function AccountMenu() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger
         className={cn(
-          "flex h-10 min-w-0 items-center gap-2 border border-line bg-surface-1 pl-2 pr-2 text-left",
+          "skin-round flex h-10 min-w-0 items-center gap-2 border border-line bg-surface-1 pl-2 pr-2 text-left",
           "transition-colors hover:border-line-strong data-[state=open]:border-accent",
         )}
       >

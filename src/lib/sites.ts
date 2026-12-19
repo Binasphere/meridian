@@ -16,11 +16,21 @@
  * approximately never.
  */
 
+/**
+ * Which look a site wears. Same app, same data, same trading engine — the skin
+ * only decides the palette, the corner radius and a few layout pieces (see the
+ * `data-skin` blocks in `globals.css`). Add a new skin here, then style it in
+ * CSS; nothing in the trading logic knows skins exist.
+ */
+export type Skin = "classic" | "promax";
+
 export interface Site {
   id: string;
   origin: string;
   name: string;
   primary: boolean;
+  /** Defaults to "classic" when omitted. */
+  skin?: Skin;
 }
 
 export const SITES: readonly Site[] = [
@@ -35,12 +45,14 @@ export const SITES: readonly Site[] = [
     origin: "https://candixfx.com",
     name: "Candix FX",
     primary: false,
+    skin: "promax",
   },
   {
     id: "barsfx",
     origin: "https://barsfx.com",
     name: "Bars FX",
     primary: false,
+    skin: "promax",
   },
   {
     id: "zbarfx",
@@ -187,3 +199,34 @@ export function currentBrandLabel(): string | null {
   const host = window.location.hostname.replace(/^www\./i, "");
   return host.split(".")[0] || null;
 }
+
+// ---------------------------------------------------------------------------
+// Skins
+// ---------------------------------------------------------------------------
+
+/** The skin for this browser's domain. "classic" on the server and on unknown hosts. */
+export function currentSkin(): Skin {
+  if (typeof window === "undefined") return "classic";
+  // Local preview only: http://localhost:3000/?skin=promax
+  if (window.location.hostname === "localhost") {
+    return new URLSearchParams(window.location.search).get("skin") === "promax"
+      ? "promax"
+      : "classic";
+  }
+  const here = canonical(window.location.origin);
+  return SITES.find((site) => canonical(site.origin) === here)?.skin ?? "classic";
+}
+
+/**
+ * Runs in `<head>` before first paint and stamps `data-skin` on `<html>`, so the
+ * promax domains never flash the classic palette. Generated from `SITES`, so the
+ * list of hosts cannot drift from the list of sites.
+ */
+export const SKIN_BOOT_SCRIPT = `try{var h=location.hostname.replace(/^www\\./,"");var m=${JSON.stringify(
+  Object.fromEntries(
+    SITES.filter((site) => site.skin && site.skin !== "classic").map((site) => [
+      new URL(site.origin).hostname,
+      site.skin,
+    ]),
+  ),
+)};if(h==="localhost"&&/[?&]skin=promax/.test(location.search))m[h]="promax";if(m[h])document.documentElement.dataset.skin=m[h]}catch(e){}`;
