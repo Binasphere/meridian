@@ -15,7 +15,7 @@ import { formatPhone, normalisePhone } from "@/lib/auth";
 import type { AdminUser } from "@/lib/admin/types";
 import type { LiveTier } from "@/lib/trading";
 import { cn } from "@/lib/utils";
-import { Badge, Button, Card, Skeleton, avatarTint, useNotify } from "./ui";
+import { Badge, Button, Skeleton, useNotify } from "./ui";
 import type { UsersState } from "./useUsers";
 import { ResetPasswordControl } from "./ResetPasswordControl";
 import { UserPanel } from "./UserPanel";
@@ -138,9 +138,9 @@ export function UsersView({ state }: { state: UsersState }) {
   }
 
   return (
-    <Card className="overflow-hidden">
+    <div>
       {/* --- Filter bar: every control in one row above the data ----------- */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-adm-line px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center gap-3 border-b border-adm-line px-1 py-3 sm:px-2">
         <div className="relative min-w-0 flex-1 sm:max-w-[320px]">
           <Search
             size={15}
@@ -296,7 +296,7 @@ export function UsersView({ state }: { state: UsersState }) {
           </>
         ) : null}
       </UserPanel>
-    </Card>
+    </div>
   );
 }
 
@@ -320,32 +320,23 @@ function UserRow({
     balanceMinor?: string;
   }) => Promise<{ ok: true } | { ok: false; reason: string }>;
 }) {
-  const avatar = avatarTint(user.id, user.username || user.phone || "?");
-
   return (
-    <li className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-adm-raise sm:px-5 lg:flex-row lg:items-center lg:gap-4">
+    <li className="flex flex-col gap-3 px-1 py-3.5 transition-colors hover:bg-adm-subtle/60 sm:px-2 lg:flex-row lg:items-center lg:gap-4">
       <button
         type="button"
         onClick={onOpen}
         title="Open account"
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
-        <span
-          aria-hidden
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-none text-[12px] font-semibold"
-          style={{ background: avatar.background, color: avatar.color }}
-        >
-          {avatar.initials}
-        </span>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="truncate text-[13.5px] font-medium text-adm-ink">
-              {user.username || "—"}
+            <span className="tnum truncate font-mono text-[14px] font-medium text-adm-ink">
+              {user.phone ? formatPhone(user.phone) : "No number yet"}
             </span>
             {user.liveTier === "VIP" ? <Badge tone="accent">VIP</Badge> : null}
           </div>
-          <div className="tnum truncate font-mono text-[11.5px] text-adm-ink-3">
-            {user.phone ? formatPhone(user.phone) : "No number yet"}
+          <div className="truncate text-[12px] text-adm-ink-3">
+            {user.username || "—"}
             {user.depositPhone ? (
               <span className="text-adm-ink-4"> · deposits {formatPhone(user.depositPhone)}</span>
             ) : null}

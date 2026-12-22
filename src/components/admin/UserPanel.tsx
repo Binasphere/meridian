@@ -8,7 +8,7 @@ import type { AdminDeposit, AdminUser } from "@/lib/admin/types";
 import { formatPhone } from "@/lib/auth";
 import { formatMoney, wholeToMinor } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Badge, Button, avatarTint, useNotify } from "./ui";
+import { Badge, Button, useNotify } from "./ui";
 
 /**
  * The panel that opens when an admin presses a user.
@@ -30,8 +30,6 @@ export function UserPanel({
   onChanged: () => void;
   children: React.ReactNode;
 }) {
-  const avatar = user ? avatarTint(user.id, user.username || user.phone || "?") : null;
-
   return (
     <Dialog.Root open={Boolean(user)} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -44,24 +42,15 @@ export function UserPanel({
             "focus:outline-none",
           )}
         >
-          {user && avatar ? (
+          {user ? (
             <>
               <div className="flex shrink-0 items-center gap-3 border-b border-adm-line bg-adm-surface px-5 py-4">
-                <span
-                  aria-hidden
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-none text-[13px] font-semibold"
-                  style={{ background: avatar.background, color: avatar.color }}
-                >
-                  {avatar.initials}
-                </span>
                 <div className="min-w-0 flex-1">
-                  <Dialog.Title className="flex items-center gap-2 truncate text-[15px] font-semibold text-adm-ink">
-                    {user.username || "—"}
+                  <Dialog.Title className="tnum flex items-center gap-2 truncate font-mono text-[15px] font-semibold text-adm-ink">
+                    {user.phone ? formatPhone(user.phone) : "No number yet"}
                     {user.liveTier === "VIP" ? <Badge tone="accent">VIP</Badge> : null}
                   </Dialog.Title>
-                  <div className="tnum truncate font-mono text-[12px] text-adm-ink-3">
-                    {user.phone ? formatPhone(user.phone) : "No number yet"}
-                  </div>
+                  <div className="truncate text-[12px] text-adm-ink-3">{user.username || "—"}</div>
                 </div>
                 <Dialog.Close
                   aria-label="Close"

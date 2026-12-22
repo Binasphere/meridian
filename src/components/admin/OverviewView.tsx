@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { SiteTotals } from "@/lib/admin/types";
 import { Badge, Card, CardHeader, Skeleton, StatTile } from "./ui";
-import { BarRows, LineChart, TableView, seriesColor, type LineSeries } from "./charts";
+import { Donut, LineChart, TableView, seriesColor, type LineSeries } from "./charts";
 import { OVERVIEW_RANGES, type OverviewState } from "./useOverview";
 
 /**
@@ -92,12 +92,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
 
       {/* --- The filter row. One row, above everything it scopes. -------- */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-adm-ink-3">
-          Money settled through PayHero.{" "}
-          <span className="text-adm-ink-2">Demo-handset deposits are excluded</span>{" "}
-          — they settle against a prop wallet, not your till.
-        </p>
-
+        <span />
         <div
           role="group"
           aria-label="Time range"
@@ -126,6 +121,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatTile
             label="Collected"
+            tone="green"
             value={formatMoney(totals.collected, { currency: "KSh", compact: true })}
             hint={`${totals.deposits.toLocaleString()} real deposits, all time`}
           />
@@ -205,11 +201,12 @@ export function OverviewView({ state }: { state: OverviewState }) {
           title="Domain breakdown"
           subtitle="Lifetime, real money only."
         />
-        <div className="grid gap-x-8 gap-y-5 px-5 py-4 md:grid-cols-2">
+        <div className="grid gap-x-8 gap-y-8 px-5 py-5 md:grid-cols-2">
           {sites ? (
             <>
               <Breakdown
                 title="Collected"
+                centre={formatMoney(totals?.collected ?? 0n, { currency: "KSh", compact: true })}
                 data={sites.map((site) => ({
                   id: site.id,
                   label: site.name,
@@ -222,6 +219,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
               />
               <Breakdown
                 title="Paid out"
+                centre={formatMoney(totals?.withdrawn ?? 0n, { currency: "KSh", compact: true })}
                 data={sites.map((site) => ({
                   id: site.id,
                   label: site.name,
@@ -234,6 +232,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
               />
               <Breakdown
                 title="Customers"
+                centre={(totals?.users ?? 0).toLocaleString()}
                 data={sites.map((site) => ({
                   id: site.id,
                   label: site.name,
@@ -243,6 +242,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
               />
               <Breakdown
                 title="Deposits"
+                centre={(totals?.deposits ?? 0).toLocaleString()}
                 data={sites.map((site) => ({
                   id: site.id,
                   label: site.name,
@@ -268,15 +268,18 @@ export function OverviewView({ state }: { state: OverviewState }) {
 /** One measure, compared across domains. */
 function Breakdown({
   title,
+  centre,
   data,
 }: {
   title: string;
+  /** The total, printed in the donut's hole. */
+  centre: string;
   data: { id: string; label: string; value: number; display: string }[];
 }) {
   return (
     <div>
-      <p className="adm-eyebrow mb-2.5">{title}</p>
-      <BarRows data={data} />
+      <p className="adm-eyebrow mb-3">{title}</p>
+      <Donut slices={data} centreLabel={title} centreValue={centre} size={150} />
     </div>
   );
 }

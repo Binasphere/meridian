@@ -155,15 +155,23 @@ export function StatTile({
   label,
   value,
   hint,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
+  /** "green" tints the tile for money that has come in. */
+  tone?: "green";
 }) {
   return (
-    <Card className="p-5">
-      <span className="adm-eyebrow">{label}</span>
-      <div className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.025em] text-adm-ink">
+    <Card className={cn("p-5", tone === "green" && "border-[#bfe3d0] bg-[#eaf7f0]")}>
+      <span className={cn("adm-eyebrow", tone === "green" && "text-adm-pos")}>{label}</span>
+      <div
+        className={cn(
+          "mt-3 text-[28px] font-semibold leading-none tracking-[-0.025em] text-adm-ink",
+          tone === "green" && "text-adm-pos",
+        )}
+      >
         {value}
       </div>
       {hint ? (
