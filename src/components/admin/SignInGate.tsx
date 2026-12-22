@@ -42,14 +42,14 @@ export function SignInGate({
   if (variant === "super") {
     return (
       <div
-        className="adm-root adm-gate flex min-h-dvh items-center justify-center bg-[#d9d9dc] px-4 py-8"
+        className="adm-root adm-gate min-h-dvh bg-white"
         data-variant="super"
       >
-        <div className="grid w-full max-w-[980px] overflow-hidden rounded-[28px] bg-[#e9e9ea] p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)] md:min-h-[580px] md:grid-cols-2">
-          <div className="hidden items-end justify-center md:flex">
+        <div className="grid min-h-dvh md:grid-cols-2">
+          <div className="hidden items-end justify-center bg-[#e9e9ea] px-10 pt-10 md:flex">
             <GateIllustration />
           </div>
-          <div className="flex flex-col justify-center rounded-[20px] bg-white px-7 py-10 sm:px-12">
+          <div className="mx-auto flex w-full max-w-[460px] flex-col justify-center bg-white px-7 py-10 sm:px-10">
             <div className="mx-auto mb-8 grid h-9 w-9 place-items-center rounded-lg bg-black text-white">
               <ShieldCheck size={17} />
             </div>
