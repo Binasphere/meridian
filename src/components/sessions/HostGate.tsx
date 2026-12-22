@@ -8,6 +8,7 @@ import { MIN_PASSWORD_LENGTH, normalisePhone } from "@/lib/phone";
 import { setHostToken } from "@/lib/sessions/client";
 import { cn } from "@/lib/utils";
 import { Button, Card } from "@/components/admin/ui";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /**
  * The host's door.
@@ -263,7 +264,7 @@ function Field({
       >
         {label}
       </label>
-      <input
+      <Control
         id={id}
         type={type}
         value={value}
@@ -284,4 +285,11 @@ function Field({
       ) : null}
     </div>
   );
+}
+
+function Control({
+  type,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { type?: string }) {
+  return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
 }

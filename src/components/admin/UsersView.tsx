@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { Badge, Button, Card, Skeleton, avatarTint, useNotify } from "./ui";
 import type { UsersState } from "./useUsers";
 import { ResetPasswordControl } from "./ResetPasswordControl";
+import { UserPanel } from "./UserPanel";
 
 /**
  * The user table — the console's working surface.
@@ -35,10 +36,13 @@ type TierFilter = "all" | LiveTier;
 const RECENT_LIMIT = 10;
 
 export function UsersView({ state }: { state: UsersState }) {
-  const { users, loading, error, pending, setTier, setWallet } = state;
+  const { users, loading, error, pending, setTier, setWallet, reload } = state;
   const notify = useNotify();
 
   const [query, setQuery] = useState("");
+  /** The account whose side panel is open. */
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openUser = users?.find((u) => u.id === openId) ?? null;
   const [showAll, setShowAll] = useState(false);
   /**
    * VIP first, because that is the working set.
@@ -243,6 +247,7 @@ export function UsersView({ state }: { state: UsersState }) {
                 busy={Boolean(pending[user.id])}
                 onSetTier={(tier) => void changeTier(user, tier)}
                 onSetWallet={(input) => setWallet(user, input)}
+                onOpen={() => setOpenId(user.id)}
               />
             ))}
           </ul>
@@ -268,6 +273,29 @@ export function UsersView({ state }: { state: UsersState }) {
           ) : null}
         </>
       )}
+
+      <UserPanel user={openUser} onClose={() => setOpenId(null)} onChanged={() => void reload()}>
+        {openUser ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12.5px] font-medium text-adm-ink-2">Live tier</span>
+              <TierToggle
+                value={openUser.liveTier}
+                disabled={Boolean(pending[openUser.id])}
+                onChange={(tier) => void changeTier(openUser, tier)}
+              />
+            </div>
+            {openUser.liveTier === "VIP" ? (
+              <MpesaWalletControl
+                user={openUser}
+                busy={Boolean(pending[openUser.id])}
+                onSubmit={(input) => setWallet(openUser, input)}
+              />
+            ) : null}
+            <ResetPasswordControl userId={openUser.id} name={openUser.username || "this customer"} />
+          </>
+        ) : null}
+      </UserPanel>
     </Card>
   );
 }
@@ -281,9 +309,11 @@ function UserRow({
   busy,
   onSetTier,
   onSetWallet,
+  onOpen,
 }: {
   user: AdminUser;
   busy: boolean;
+  onOpen: () => void;
   onSetTier: (tier: LiveTier) => void;
   onSetWallet: (input: {
     pin: string | null;
@@ -294,7 +324,12 @@ function UserRow({
 
   return (
     <li className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-adm-raise sm:px-5 lg:flex-row lg:items-center lg:gap-4">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <button
+        type="button"
+        onClick={onOpen}
+        title="Open account"
+        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+      >
         <span
           aria-hidden
           className="grid h-9 w-9 shrink-0 place-items-center rounded-none text-[12px] font-semibold"
@@ -316,7 +351,7 @@ function UserRow({
             ) : null}
           </div>
         </div>
-      </div>
+      </button>
 
       <Cell label="Live balance" className="lg:w-[130px]">
         {formatMoney(user.liveBalanceMinor, { currency: "KSh" })}

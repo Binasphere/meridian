@@ -20,6 +20,7 @@ import {
 } from "@/lib/admin/types";
 import { Badge, Button, Card, CardHeader, Skeleton, useNotify } from "./ui";
 import type { AdminsState } from "./useAdmins";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /**
  * Who can operate this console.
@@ -519,7 +520,7 @@ function Input({
       >
         {label}
       </label>
-      <input
+      <Control
         id={id}
         type={type}
         value={value}
@@ -535,4 +536,11 @@ function Input({
       ) : null}
     </div>
   );
+}
+
+function Control({
+  type,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { type?: string }) {
+  return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
 }

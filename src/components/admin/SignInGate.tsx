@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { adminFetch, setAdminToken } from "@/lib/admin/client";
 import { MIN_ADMIN_PASSWORD_LENGTH } from "@/lib/admin/types";
 import { Button, Card } from "./ui";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /**
  * The door.
@@ -435,7 +436,7 @@ function Field({
       >
         {label}
       </label>
-      <input
+      <Control
         id={id}
         type={type}
         autoFocus={autoFocus}
@@ -460,4 +461,12 @@ function Field({
       ) : null}
     </div>
   );
+}
+
+/** `<input>`, or the password field with an eye when the type is password. */
+function Control({
+  type,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { type: "text" | "password" }) {
+  return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
 }

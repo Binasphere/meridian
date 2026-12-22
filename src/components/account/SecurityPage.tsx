@@ -15,6 +15,7 @@ import {
 } from "@/lib/security";
 import { Spinner } from "@/components/ui/Spinner";
 import { Column, Columns, Section } from "./AccountShell";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 const label = "mb-1.5 block text-[12px] font-medium text-ink-secondary";
 const input =
@@ -69,15 +70,15 @@ function PasswordForm({ phone }: { phone: string }) {
     <form onSubmit={submit} className="flex flex-col gap-4 p-4">
       <div>
         <label htmlFor="pw-current" className={label}>Current password</label>
-        <input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={input} />
+        <PasswordInput id="pw-current" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={input} />
       </div>
       <div>
         <label htmlFor="pw-next" className={label}>New password</label>
-        <input id="pw-next" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={input} />
+        <PasswordInput id="pw-next" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={input} />
       </div>
       <div>
         <label htmlFor="pw-confirm" className={label}>Confirm new password</label>
-        <input id="pw-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={input} />
+        <PasswordInput id="pw-confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={input} />
       </div>
       {error ? <p role="alert" className="text-[12.5px] text-down">{error}</p> : null}
       <button type="submit" disabled={busy || !current || !next} className={primary}>
