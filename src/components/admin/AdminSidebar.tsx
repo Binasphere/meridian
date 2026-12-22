@@ -237,7 +237,7 @@ export function AdminSidebar({
             (item) =>
               (!item.needs || roleCan(role, item.needs)) &&
               // Admin accounts are platform-wide: superadmin only.
-              (item.id !== "admins" || variant === "super"),
+              (item.id !== "admins" || role === "SUPER_ADMIN"),
           ).map((item) => {
             const active = item.id === view;
             const Icon = item.icon;

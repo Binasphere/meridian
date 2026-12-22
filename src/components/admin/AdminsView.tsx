@@ -21,6 +21,7 @@ import {
 import { Badge, Button, Card, CardHeader, Skeleton, useNotify } from "./ui";
 import type { AdminsState } from "./useAdmins";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { SITES, siteName } from "@/lib/sites";
 
 /**
  * Who can operate this console.
@@ -188,13 +189,16 @@ function CreateCard({ state }: { state: AdminsState }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<AdminRole>("ADMIN");
+  const [sites, setSites] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const busy = Boolean(state.pending.create);
+  // A super admin sees every domain; everyone else must be given at least one.
   const ready =
     fullName.trim().length >= 3 &&
     username.trim().length >= 3 &&
-    password.length >= MIN_ADMIN_PASSWORD_LENGTH;
+    password.length >= MIN_ADMIN_PASSWORD_LENGTH &&
+    (role === "SUPER_ADMIN" || sites.length > 0);
 
   async function submit() {
     if (busy || !ready) return;
@@ -205,6 +209,7 @@ function CreateCard({ state }: { state: AdminsState }) {
       fullName: fullName.trim(),
       password,
       role,
+      ...(role === "SUPER_ADMIN" ? {} : { sites }),
     });
 
     if (result.ok) {
@@ -217,6 +222,7 @@ function CreateCard({ state }: { state: AdminsState }) {
       setUsername("");
       setPassword("");
       setRole("ADMIN");
+      setSites([]);
       setOpen(false);
       return;
     }
@@ -290,6 +296,19 @@ function CreateCard({ state }: { state: AdminsState }) {
               ))}
             </select>
           </div>
+
+          {role === "SUPER_ADMIN" ? (
+            <p className="text-[12.5px] text-adm-ink-3 sm:col-span-2">
+              Super admins can open both panels and see every domain.
+            </p>
+          ) : (
+            <div className="sm:col-span-2">
+              <span className="mb-1.5 block text-[12.5px] font-medium text-adm-ink-2">
+                Domains this admin can see
+              </span>
+              <SitePicker value={sites} onChange={setSites} />
+            </div>
+          )}
 
           <div className="sm:col-span-2">
             {error ? (
@@ -366,6 +385,11 @@ function AdminRow({
               // being obvious the moment a third role exists.
               <Badge>{ROLE_LABELS.SESSION_MANAGER}</Badge>
             ) : null}
+            {admin.role !== "SUPER_ADMIN" ? (
+              <Badge>
+                {admin.sites ? admin.sites.map((id) => siteName(id)).join(" + ") : "All domains"}
+              </Badge>
+            ) : null}
             {suspended ? <Badge>Suspended</Badge> : null}
             {isSelf ? <Badge tone="positive">You</Badge> : null}
           </div>
@@ -411,6 +435,14 @@ function AdminRow({
           >
             {suspended ? "Restore" : "Suspend"}
           </Button>
+
+          {admin.role !== "SUPER_ADMIN" ? (
+            <DomainsEditor
+              admin={admin}
+              busy={busy}
+              onSave={(next) => void run(state.setSites(admin.id, next), "Domains updated")}
+            />
+          ) : null}
 
           {/* A select rather than a toggle: with three roles there is no single
               "other" to flip to, and a button that guesses which one you meant
@@ -543,4 +575,68 @@ function Control({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { type?: string }) {
   return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
+}
+
+// ---------------------------------------------------------------------------
+// Domain scope
+// ---------------------------------------------------------------------------
+
+/** Checkboxes for the platform's domains, grouped by the panel that serves them. */
+function SitePicker({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {SITES.map((site) => {
+        const on = value.includes(site.id);
+        return (
+          <label
+            key={site.id}
+            className={cn(
+              "flex cursor-pointer items-center gap-2 rounded-none border px-2.5 py-1.5 text-[12.5px]",
+              on
+                ? "border-adm-accent-line bg-adm-accent-tint text-adm-accent-deep"
+                : "border-adm-line-strong bg-adm-surface text-adm-ink-2",
+            )}
+          >
+            <input
+              type="checkbox"
+              checked={on}
+              onChange={() =>
+                onChange(on ? value.filter((id) => id !== site.id) : [...value, site.id])
+              }
+            />
+            {site.name}
+            <span className="text-[11px] text-adm-ink-4">
+              {site.adminGroup === "super" ? "/superadmin" : "/admin"}
+            </span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function DomainsEditor({
+  admin,
+  busy,
+  onSave,
+}: {
+  admin: AdminAccount;
+  busy: boolean;
+  onSave: (sites: string[]) => void;
+}) {
+  const [value, setValue] = useState<string[]>(admin.sites ?? SITES.map((s) => s.id));
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <SitePicker value={value} onChange={setValue} />
+      <Button onClick={() => onSave(value)} disabled={busy || value.length === 0}>
+        Save domains
+      </Button>
+    </div>
+  );
 }

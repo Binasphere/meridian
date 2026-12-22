@@ -66,6 +66,8 @@ export interface AdminAccount {
   lastLoginAt: string | null;
   /** Null for the bootstrap super admin, which nobody created. */
   createdByName: string | null;
+  /** Domains this admin is limited to; null means unrestricted. Super admins always see every domain. */
+  sites: string[] | null;
 }
 
 /**

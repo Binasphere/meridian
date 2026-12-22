@@ -99,10 +99,10 @@ const VIEW_META: Record<AdminView, { title: string; description: string }> = {
 type Phase = "checking" | "setup" | "locked" | "open";
 
 /**
- * `variant="standard"` is `/admin`: scoped to the sites sharing this domain's
- * admin group (see `adminScopeIds`). `variant="super"` is `/superadmin`: every
- * domain, in its own look. Scoping is frontend-only for now — the backend still
- * answers for all domains.
+ * `variant="standard"` is `/admin`: Bars and Zbar. `variant="super"` is
+ * `/superadmin`: Venti and Candix, in its own look. A super admin account may
+ * use both; any other account only the panel whose domains it holds (the
+ * backend enforces the same list — see `admin_users.sites`).
  */
 export type AdminVariant = "standard" | "super";
 
@@ -177,10 +177,16 @@ export function AdminPanel({
     );
   }
 
-  // /superadmin is for super admins only; any other signed-in account gets a
-  // plain refusal rather than a console that would 403 on every call.
-  if (phase === "open" && variant === "super" && me?.role !== "SUPER_ADMIN") {
-    return <NotSuper onSignOut={() => { setAdminToken(null); setMe(null); setPhase("locked"); }} />;
+  // /superadmin is for super admins only; /admin additionally refuses an
+  // account scoped to none of its domains. A plain refusal beats a console that
+  // would 403 on every call.
+  const panelIds = adminScopeIds(variant === "super" ? "super" : "admin");
+  const allowed =
+    me?.role === "SUPER_ADMIN" ||
+    (variant === "standard" &&
+      (me?.sites == null || me.sites.some((id) => panelIds.includes(id))));
+  if (phase === "open" && !allowed) {
+    return <NotSuper variant={variant} onSignOut={() => { setAdminToken(null); setMe(null); setPhase("locked"); }} />;
   }
 
   return phase === "open" ? (
@@ -206,16 +212,22 @@ export function AdminPanel({
   );
 }
 
-function NotSuper({ onSignOut }: { onSignOut: () => void }) {
+function NotSuper({
+  variant,
+  onSignOut,
+}: {
+  variant: AdminVariant;
+  onSignOut: () => void;
+}) {
   return (
     <div
       className="adm-root flex min-h-dvh items-center justify-center px-5 py-10"
-      data-variant="super"
+      data-variant={variant}
     >
       <div className="adm-card w-full max-w-[400px] p-6">
-        <h1 className="text-[17px] font-semibold text-adm-ink">Super admins only</h1>
+        <h1 className="text-[17px] font-semibold text-adm-ink">No access</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-adm-ink-3">
-          This account can use /admin, but not this page.
+          This account does not have access to this panel.
         </p>
         <Button onClick={onSignOut} className="mt-4">
           Sign in with another account
@@ -274,7 +286,13 @@ function Console({
   const isSuper = variant === "super";
   // Null means every domain. Computed once: the host cannot change under a
   // mounted console.
-  const scope = useMemo(() => (isSuper ? null : adminScopeIds()), [isSuper]);
+  const scope = useMemo(() => {
+    const panel = adminScopeIds(isSuper ? "super" : "admin");
+    // An admin scoped to a subset of this panel's domains sees only those.
+    return me?.sites && role !== "SUPER_ADMIN"
+      ? panel.filter((id) => me.sites?.includes(id))
+      : panel;
+  }, [isSuper, me, role]);
   const canSeeMoney = roleCan(role, "finance");
 
   // The first view this role is allowed to open. A session manager landing on

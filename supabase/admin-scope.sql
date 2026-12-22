@@ -1,0 +1,14 @@
+-- ============================================================================
+-- Admin domain scope
+-- ----------------------------------------------------------------------------
+-- Which domains an admin account may see and act on.
+--
+--   NULL            no restriction (every existing admin, until you scope them)
+--   '{barsfx,zbarfx}'  only those sites
+--
+-- Super admins always have every domain whatever this says. Set it from the
+-- console's Admins page (super admin only); this column is the storage.
+-- Run once in the Supabase SQL editor. Until it is run the service behaves
+-- exactly as before — nothing is scoped.
+-- ============================================================================
+alter table public.admin_users add column if not exists sites text[];

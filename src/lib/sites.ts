@@ -32,13 +32,13 @@ export interface Site {
   /** Defaults to "classic" when omitted. */
   skin?: Skin;
   /**
-   * Which `/admin` console covers this site. Two consoles for now: group "a"
-   * (Venti + Candix) and group "b" (Bars + Zbar). `/superadmin` sees both.
+   * Which console covers this site: "super" is `/superadmin` (Venti + Candix),
+   * "admin" is `/admin` (the rest). A super admin account can use both.
    */
   adminGroup: AdminGroup;
 }
 
-export type AdminGroup = "a" | "b";
+export type AdminGroup = "super" | "admin";
 
 export const SITES: readonly Site[] = [
   {
@@ -47,7 +47,7 @@ export const SITES: readonly Site[] = [
     name: "Venti",
     primary: true,
     skin: "promax",
-    adminGroup: "a",
+    adminGroup: "super",
   },
   {
     id: "candix",
@@ -55,7 +55,7 @@ export const SITES: readonly Site[] = [
     name: "Candix FX",
     primary: false,
     skin: "promax",
-    adminGroup: "a",
+    adminGroup: "super",
   },
   {
     id: "barsfx",
@@ -63,7 +63,7 @@ export const SITES: readonly Site[] = [
     name: "Bars FX",
     primary: false,
     skin: "promax",
-    adminGroup: "b",
+    adminGroup: "admin",
   },
   {
     id: "zbarfx",
@@ -71,7 +71,7 @@ export const SITES: readonly Site[] = [
     name: "Zbar FX",
     primary: false,
     skin: "promax",
-    adminGroup: "b",
+    adminGroup: "admin",
   },
 ];
 
@@ -124,14 +124,8 @@ export function siteById(id: string | null | undefined): Site | null {
   return SITES.find((site) => site.id === id) ?? null;
 }
 
-/**
- * The site ids a `/admin` console on this browser's domain may show: the sites
- * sharing the current site's admin group. Frontend scoping only — the backend
- * still returns every domain, so this narrows what the console asks for and
- * renders, it is not an access control.
- */
-export function adminScopeIds(): string[] {
-  const group = currentSite().adminGroup;
+/** The site ids a console covers — fixed per panel, whatever domain it is opened on. */
+export function adminScopeIds(group: AdminGroup): string[] {
   return SITES.filter((site) => site.adminGroup === group).map((site) => site.id);
 }
 

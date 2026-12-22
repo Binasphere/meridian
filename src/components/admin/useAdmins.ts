@@ -32,7 +32,9 @@ export interface AdminsState {
     fullName: string;
     password: string;
     role: AdminRole;
+    sites?: string[];
   }) => Promise<AdminsResult>;
+  setSites: (id: string, sites: string[]) => Promise<AdminsResult>;
   setRole: (id: string, role: AdminRole) => Promise<AdminsResult>;
   setStatus: (id: string, status: AdminStatus) => Promise<AdminsResult>;
   resetPassword: (id: string, password: string) => Promise<AdminsResult>;
@@ -153,6 +155,10 @@ export function useAdmins(onUnauthorised: () => void): AdminsState {
     reload,
     create: useCallback(
       (input) => send("create", "/api/admin/admins", "POST", input),
+      [send],
+    ),
+    setSites: useCallback(
+      (id, sites) => send(id, `/api/admin/admins/${id}`, "PATCH", { sites }),
       [send],
     ),
     setRole: useCallback(
