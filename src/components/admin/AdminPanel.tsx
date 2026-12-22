@@ -441,7 +441,7 @@ function Console({
             <Menu size={16} />
           </button>
 
-          <div className="min-w-0 flex-1">
+          <div className={cn("min-w-0 flex-1", view === "overview" && "hidden")}>
             <h1 className="truncate text-[19px] font-semibold tracking-[-0.02em] text-adm-ink">
               {meta.title}
             </h1>
@@ -467,6 +467,8 @@ function Console({
               onChange={setSite}
             />
           ) : null}
+
+          {view === "overview" ? <div className="flex-1" /> : null}
 
           <Button
             onClick={() => {

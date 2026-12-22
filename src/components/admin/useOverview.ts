@@ -40,7 +40,10 @@ export function useOverview(
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
-  const inFlight = useRef(false);
+  // Latest request wins. A guard that drops a request while another is in
+  // flight would swallow a range change made mid-load and leave the old range
+  // on screen.
+  const latest = useRef(0);
 
   const reload = useCallback(async () => {
     if (!enabled) {
@@ -49,12 +52,12 @@ export function useOverview(
       setLoading(false);
       return;
     }
-    if (inFlight.current) return;
-    inFlight.current = true;
+    const mine = ++latest.current;
     setLoading(true);
 
     try {
       const response = await adminFetch(`/api/admin/overview?days=${days}`);
+      if (mine !== latest.current) return;
 
       if (response.status === 401) {
         onUnauthorised();
@@ -66,6 +69,7 @@ export function useOverview(
         daily?: DailyPoint[];
         error?: string;
       };
+      if (mine !== latest.current) return;
 
       if (!response.ok) {
         setError(body.error ?? "Could not load the overview");
@@ -78,12 +82,12 @@ export function useOverview(
       setSites(body.sites ?? []);
       setDaily(body.daily ?? []);
     } catch {
+      if (mine !== latest.current) return;
       setError("Could not reach the server");
       setSites([]);
       setDaily([]);
     } finally {
-      inFlight.current = false;
-      setLoading(false);
+      if (mine === latest.current) setLoading(false);
     }
   }, [days, enabled, onUnauthorised]);
 

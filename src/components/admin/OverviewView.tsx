@@ -51,6 +51,32 @@ export function OverviewView({ state }: { state: OverviewState }) {
     );
   }, [sites]);
 
+  /** Collected, deposits and sign-ups inside the selected range, per domain. */
+  const inRange = useMemo(() => {
+    if (!daily) return null;
+    const bySite = new Map<string, { collected: bigint; deposits: number; signups: number }>();
+    for (const point of daily) {
+      const row = bySite.get(point.site) ?? { collected: 0n, deposits: 0, signups: 0 };
+      row.collected += BigInt(point.depositMinor ?? "0");
+      row.deposits += point.depositCount;
+      row.signups += point.signups;
+      bySite.set(point.site, row);
+    }
+    return bySite;
+  }, [daily]);
+
+  const rangeTotals = useMemo(() => {
+    let collected = 0n;
+    let deposits = 0;
+    let signups = 0;
+    for (const row of inRange?.values() ?? []) {
+      collected += row.collected;
+      deposits += row.deposits;
+      signups += row.signups;
+    }
+    return { collected, deposits, signups };
+  }, [inRange]);
+
   /** The daily series pivoted into one line per domain. */
   const chart = useMemo(() => {
     if (!daily || !sites) return null;
@@ -117,18 +143,18 @@ export function OverviewView({ state }: { state: OverviewState }) {
       </div>
 
       {/* --- The headline figures ---------------------------------------- */}
-      {totals ? (
+      {totals && inRange ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatTile
             label="Collected"
             tone="green"
-            value={formatMoney(totals.collected, { currency: "KSh", compact: true })}
-            hint={`${totals.deposits.toLocaleString()} real deposits, all time`}
+            value={formatMoney(rangeTotals.collected, { currency: "KSh", compact: true })}
+            hint={`${rangeTotals.deposits.toLocaleString()} real deposits, last ${days} days`}
           />
           <StatTile
             label="Paid out"
             value={formatMoney(totals.withdrawn, { currency: "KSh", compact: true })}
-            hint="Withdrawals marked paid"
+            hint="Withdrawals marked paid, all time"
           />
           <StatTile
             label="Held for customers"
@@ -136,13 +162,9 @@ export function OverviewView({ state }: { state: OverviewState }) {
             hint="Live balances, VIP demo accounts excluded"
           />
           <StatTile
-            label="Customers"
-            value={totals.users.toLocaleString()}
-            hint={
-              totals.pending > 0n
-                ? `${formatMoney(totals.pending, { currency: "KSh", compact: true })} in deposits still pending`
-                : "No deposits awaiting M-Pesa"
-            }
+            label="New customers"
+            value={rangeTotals.signups.toLocaleString()}
+            hint={`Joined in the last ${days} days · ${totals.users.toLocaleString()} in total`}
           />
         </div>
       ) : (
@@ -199,26 +221,26 @@ export function OverviewView({ state }: { state: OverviewState }) {
       <Card>
         <CardHeader
           title="Domain breakdown"
-          subtitle="Lifetime, real money only."
+          subtitle={`Last ${days} days unless marked all time. Real money only.`}
         />
         <div className="grid gap-x-8 gap-y-8 px-5 py-5 md:grid-cols-2">
           {sites ? (
             <>
               <Breakdown
-                title="Collected"
-                centre={formatMoney(totals?.collected ?? 0n, { currency: "KSh", compact: true })}
-                data={sites.map((site) => ({
-                  id: site.id,
-                  label: site.name,
-                  value: Number(BigInt(site.depositMinor ?? "0") / 100n),
-                  display: formatMoney(site.depositMinor ?? "0", {
-                    currency: "KSh",
-                    whole: true,
-                  }),
-                }))}
+                title={`Collected · ${days}d`}
+                centre={formatMoney(rangeTotals.collected, { currency: "KSh", compact: true })}
+                data={sites.map((site) => {
+                  const minor = inRange?.get(site.id)?.collected ?? 0n;
+                  return {
+                    id: site.id,
+                    label: site.name,
+                    value: Number(minor / 100n),
+                    display: formatMoney(minor, { currency: "KSh", whole: true }),
+                  };
+                })}
               />
               <Breakdown
-                title="Paid out"
+                title="Paid out · all time"
                 centre={formatMoney(totals?.withdrawn ?? 0n, { currency: "KSh", compact: true })}
                 data={sites.map((site) => ({
                   id: site.id,
@@ -231,24 +253,20 @@ export function OverviewView({ state }: { state: OverviewState }) {
                 }))}
               />
               <Breakdown
-                title="Customers"
-                centre={(totals?.users ?? 0).toLocaleString()}
-                data={sites.map((site) => ({
-                  id: site.id,
-                  label: site.name,
-                  value: site.users,
-                  display: site.users.toLocaleString(),
-                }))}
+                title={`New customers · ${days}d`}
+                centre={rangeTotals.signups.toLocaleString()}
+                data={sites.map((site) => {
+                  const n = inRange?.get(site.id)?.signups ?? 0;
+                  return { id: site.id, label: site.name, value: n, display: n.toLocaleString() };
+                })}
               />
               <Breakdown
-                title="Deposits"
-                centre={(totals?.deposits ?? 0).toLocaleString()}
-                data={sites.map((site) => ({
-                  id: site.id,
-                  label: site.name,
-                  value: site.depositCount,
-                  display: site.depositCount.toLocaleString(),
-                }))}
+                title={`Deposits · ${days}d`}
+                centre={rangeTotals.deposits.toLocaleString()}
+                data={sites.map((site) => {
+                  const n = inRange?.get(site.id)?.deposits ?? 0;
+                  return { id: site.id, label: site.name, value: n, display: n.toLocaleString() };
+                })}
               />
             </>
           ) : (
