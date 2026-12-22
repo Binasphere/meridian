@@ -533,7 +533,7 @@ function Console({
           ) : view === "tickets" ? (
             <TicketsView state={ticketsState} />
           ) : view === "system" ? (
-            <SystemView onUnauthorised={handleUnauthorised} />
+            <SystemView onUnauthorised={handleUnauthorised} variant={variant} />
           ) : view === "chats" ? (
             <ChatsView onUnauthorised={handleUnauthorised} />
           ) : view === "verifications" ? (

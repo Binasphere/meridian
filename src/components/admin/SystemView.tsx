@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { MessageSquareText, RefreshCw, Send } from "lucide-react";
 import { adminFetch } from "@/lib/admin/client";
 import { cn } from "@/lib/utils";
+import { adminScopeIds, siteName } from "@/lib/sites";
 import { AdminSelect } from "./AdminSelect";
 import { Button, Card, Skeleton, useNotify } from "./ui";
 
@@ -35,14 +36,21 @@ const uptime = (seconds: number) => {
 };
 
 /** Every outside service at a glance, the recent log, and a live SMS test. */
-export function SystemView({ onUnauthorised }: { onUnauthorised: () => void }) {
+export function SystemView({
+  onUnauthorised,
+  variant = "standard",
+}: {
+  onUnauthorised: () => void;
+  variant?: "standard" | "super";
+}) {
+  const group = variant === "super" ? "super" : "admin";
   const [report, setReport] = useState<SystemReport | null>(null);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const check = useCallback(async () => {
     setChecking(true);
-    const response = await adminFetch("/api/admin/system").catch(() => null);
+    const response = await adminFetch(`/api/admin/system?group=${group}`).catch(() => null);
     setChecking(false);
     if (response?.status === 401) return onUnauthorised();
     if (!response?.ok) {
@@ -52,7 +60,7 @@ export function SystemView({ onUnauthorised }: { onUnauthorised: () => void }) {
     }
     setError(null);
     setReport((await response.json()) as SystemReport);
-  }, [onUnauthorised]);
+  }, [onUnauthorised, group]);
 
   useEffect(() => {
     void check();
@@ -140,7 +148,7 @@ export function SystemView({ onUnauthorised }: { onUnauthorised: () => void }) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <SmsTest onUnauthorised={onUnauthorised} />
+        <SmsTest onUnauthorised={onUnauthorised} group={group} />
         <Logs onUnauthorised={onUnauthorised} />
       </div>
     </div>
@@ -148,8 +156,10 @@ export function SystemView({ onUnauthorised }: { onUnauthorised: () => void }) {
 }
 
 /** Preview, then optionally send, the exact text a VIP gets. */
-function SmsTest({ onUnauthorised }: { onUnauthorised: () => void }) {
+function SmsTest({ onUnauthorised, group }: { onUnauthorised: () => void; group: "super" | "admin" }) {
   const notify = useNotify();
+  const siteIds = adminScopeIds(group);
+  const [site, setSite] = useState(siteIds[0] ?? "");
   const [phone, setPhone] = useState("");
   const [kind, setKind] = useState<"WITHDRAWAL" | "DEPOSIT">("WITHDRAWAL");
   const [amount, setAmount] = useState("1000");
@@ -167,6 +177,7 @@ function SmsTest({ onUnauthorised }: { onUnauthorised: () => void }) {
       body: JSON.stringify({
         phone,
         kind,
+        site,
         amountMinor: Math.round(Number(amount.replace(/,/g, "")) * 100),
         balanceMinor: Math.round(Number(balance.replace(/,/g, "")) * 100),
         send,
@@ -208,6 +219,15 @@ function SmsTest({ onUnauthorised }: { onUnauthorised: () => void }) {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <span className="mb-1 block text-[11.5px] text-adm-ink-3">Domain</span>
+          <AdminSelect
+            label="Domain"
+            value={site}
+            onChange={setSite}
+            options={siteIds.map((id) => ({ value: id, label: siteName(id) }))}
+          />
+        </div>
         <label className="block">
           <span className="mb-1 block text-[11.5px] text-adm-ink-3">Phone</span>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678" inputMode="tel" className={cn(input, "tnum font-mono")} />
