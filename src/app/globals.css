@@ -675,46 +675,93 @@
    Super admin  (/superadmin on candixfx.com)
    ==========================================================================
 
-   Same console, a deliberately different room: warm ivory canvas, an aubergine
-   sidebar, a violet accent, and soft corners where /admin is square. Tokens are
-   re-pointed on the root element, so every `adm-*` utility follows. Unlayered
-   on purpose so the corner rules beat Tailwind's `rounded-none` utility. */
+   Same console, a deliberately different room: monochrome and quiet. Neutral
+   greys, a near-black sidebar with white (never coloured) icons, black primary
+   actions, soft rounded cards. Colour is kept for the data — the smooth violet
+   and cyan chart lines — and nowhere else. Tokens are re-pointed on the root
+   element, so every `adm-*` utility follows. Unlayered on purpose so the corner
+   rules beat Tailwind's `rounded-none` utility. */
 
 .adm-root[data-variant="super"] {
-  --color-adm-canvas: #f7f4ee;
+  --color-adm-canvas: #f4f4f5;
   --color-adm-surface: #ffffff;
-  --color-adm-raise: #faf8f3;
-  --color-adm-subtle: #f1ede4;
-  --color-adm-line: #e7e1d3;
-  --color-adm-line-strong: #d6cdb8;
+  --color-adm-raise: #fafafa;
+  --color-adm-subtle: #efeff1;
+  --color-adm-line: #e8e8ea;
+  --color-adm-line-strong: #d9d9dd;
 
-  --color-adm-nav: #1d1530;
-  --color-adm-nav-raise: #2a1f45;
-  --color-adm-nav-line: #392c5a;
-  --color-adm-nav-ink: #f5f1ff;
-  --color-adm-nav-ink-2: #cbc2e6;
-  --color-adm-nav-ink-3: #9f94c4;
-  --color-adm-nav-accent: #c4b0ff;
+  --color-adm-nav: #0e1016;
+  --color-adm-nav-raise: #1a1d26;
+  --color-adm-nav-line: #242834;
+  --color-adm-nav-ink: #ffffff;
+  --color-adm-nav-ink-2: #b4b8c4;
+  --color-adm-nav-ink-3: #7d8292;
+  --color-adm-nav-accent: #ffffff;
 
-  --color-adm-ink: #1b1530;
-  --color-adm-ink-2: #4a4262;
-  --color-adm-ink-3: #675e80;
-  --color-adm-ink-4: #a49cba;
+  --color-adm-ink: #0f1115;
+  --color-adm-ink-2: #44474f;
+  --color-adm-ink-3: #6b6e78;
+  --color-adm-ink-4: #a4a7b0;
 
-  --color-adm-accent: #6d3fd1;
-  --color-adm-accent-deep: #4f2aa3;
-  --color-adm-accent-tint: #f0eafc;
-  --color-adm-accent-line: #d9cbf7;
+  --color-adm-accent: #0f1115;
+  --color-adm-accent-deep: #0f1115;
+  --color-adm-accent-tint: #efeff1;
+  --color-adm-accent-line: #d9d9dd;
 }
 
 .adm-root[data-variant="super"] .adm-card {
-  border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(29, 21, 48, 0.05), 0 8px 24px -16px rgba(29, 21, 48, 0.18);
+  border-radius: 16px;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(15, 17, 21, 0.04), 0 10px 28px -18px rgba(15, 17, 21, 0.16);
 }
 .adm-root[data-variant="super"] .rounded-none {
-  border-radius: 9px;
+  border-radius: 10px;
+}
+.adm-root[data-variant="super"] .adm-tile-green {
+  background: #0f1115;
+  border-color: #0f1115;
+}
+.adm-root[data-variant="super"] .adm-tile-green * {
+  color: #ffffff !important;
 }
 .adm-root[data-variant="super"] ::-webkit-scrollbar-thumb {
-  background: #d3c9b4;
+  background: #cfcfd4;
   background-clip: content-box;
+}
+/* Sidebar icons: one quiet grey, white when active — never an accent. */
+.adm-root[data-variant="super"] nav svg {
+  color: var(--color-adm-nav-ink-3);
+}
+.adm-root[data-variant="super"] nav [aria-current="page"] svg {
+  color: #ffffff;
+}
+
+/* --- Sign-in: split card, underlined fields, black pill -------------------- */
+.adm-gate input:not([type="checkbox"]) {
+  border-width: 0 0 1.5px 0;
+  border-color: #1b1d24;
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0;
+  box-shadow: none !important;
+}
+.adm-gate input:not([type="checkbox"]):focus {
+  border-color: #000;
+}
+.adm-gate label {
+  font-weight: 600;
+  color: #1b1d24;
+}
+.adm-gate button[type="submit"] {
+  height: 46px;
+  border-radius: 12px;
+  background: #000;
+  color: #fff;
+  font-size: 14px;
+}
+.adm-gate .adm-card {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
 }

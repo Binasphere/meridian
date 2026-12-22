@@ -25,7 +25,14 @@ import { OVERVIEW_RANGES, type OverviewState } from "./useOverview";
  * itself with numbers it cannot substantiate teaches you to distrust the ones
  * it can.
  */
-export function OverviewView({ state }: { state: OverviewState }) {
+export function OverviewView({
+  state,
+  variant = "standard",
+}: {
+  state: OverviewState;
+  variant?: "standard" | "super";
+}) {
+  const smooth = variant === "super";
   const { sites, daily, days, setDays, loading, error } = state;
 
   const totals = useMemo(() => {
@@ -189,6 +196,7 @@ export function OverviewView({ state }: { state: OverviewState }) {
           {chart ? (
             <>
               <LineChart
+                smooth={smooth}
                 series={chart.money}
                 labels={chart.dayList.map(shortDay)}
                 format={(value) =>

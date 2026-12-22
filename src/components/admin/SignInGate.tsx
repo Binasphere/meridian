@@ -39,6 +39,38 @@ export function SignInGate({
 }) {
   const [mode, setMode] = useState<Mode>(needsBootstrap ? "bootstrap" : "signin");
 
+  if (variant === "super") {
+    return (
+      <div
+        className="adm-root adm-gate flex min-h-dvh items-center justify-center bg-[#d9d9dc] px-4 py-8"
+        data-variant="super"
+      >
+        <div className="grid w-full max-w-[980px] overflow-hidden rounded-[28px] bg-[#e9e9ea] p-3 shadow-[0_30px_80px_-30px_rgba(0,0,0,.35)] md:min-h-[580px] md:grid-cols-2">
+          <div className="hidden items-end justify-center md:flex">
+            <GateIllustration />
+          </div>
+          <div className="flex flex-col justify-center rounded-[20px] bg-white px-7 py-10 sm:px-12">
+            <div className="mx-auto mb-8 grid h-9 w-9 place-items-center rounded-lg bg-black text-white">
+              <ShieldCheck size={17} />
+            </div>
+            {mode === "bootstrap" ? (
+              <BootstrapCard onDone={onUnlock} onCancel={() => setMode("signin")} />
+            ) : (
+              <SignInCard
+                variant="super"
+                onDone={onUnlock}
+                onBootstrap={needsBootstrap ? () => setMode("bootstrap") : null}
+              />
+            )}
+            <p className="mt-8 text-center text-[11.5px] text-[#8a8d96]">
+              Sessions expire after 8 hours.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="adm-root flex min-h-dvh items-center justify-center px-5 py-10"
@@ -57,11 +89,9 @@ export function SignInGate({
           </span>
           <div className="leading-tight">
             <div className="text-[14px] font-semibold tracking-[-0.01em] text-adm-ink">
-              {variant === "super" ? "Super admin" : "Admin console"}
+              Admin console
             </div>
-            <div className="text-[12px] text-adm-ink-3">
-              {variant === "super" ? "Every domain" : "Your domains"}
-            </div>
+            <div className="text-[12px] text-adm-ink-3">Your domains</div>
           </div>
         </div>
 
@@ -88,9 +118,11 @@ export function SignInGate({
 // ---------------------------------------------------------------------------
 
 function SignInCard({
+  variant = "standard",
   onDone,
   onBootstrap,
 }: {
+  variant?: "standard" | "super";
   onDone: () => void;
   onBootstrap: (() => void) | null;
 }) {
@@ -136,23 +168,34 @@ function SignInCard({
 
   return (
     <Card className="p-6">
-      <span className="grid h-9 w-9 place-items-center rounded-none bg-adm-accent-tint text-adm-accent">
-        <Lock size={16} />
-      </span>
+      {variant === "super" ? (
+        <div className="text-center">
+          <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-[#1b1d24]">
+            Welcome back!
+          </h1>
+          <p className="mt-1.5 text-[13px] text-[#6b6e78]">Please enter your details</p>
+        </div>
+      ) : (
+        <>
+          <span className="grid h-9 w-9 place-items-center rounded-none bg-adm-accent-tint text-adm-accent">
+            <Lock size={16} />
+          </span>
 
-      <h1 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-adm-ink">
-        Restricted access
-      </h1>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-adm-ink-3">
-        Sign in with your admin account.
-      </p>
+          <h1 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-adm-ink">
+            Restricted access
+          </h1>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-adm-ink-3">
+            Sign in with your admin account.
+          </p>
+        </>
+      )}
 
       <form
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
-        className="mt-5 space-y-3"
+        className={variant === "super" ? "mt-8 space-y-6" : "mt-5 space-y-3"}
       >
         <Field
           id="adm-username"
@@ -189,8 +232,12 @@ function SignInCard({
           className="h-10 w-full"
           disabled={busy || !ready}
         >
-          {busy ? <Loader2 size={15} className="animate-spin" /> : <ArrowRight size={15} />}
-          Sign in
+          {busy ? (
+            <Loader2 size={15} className="animate-spin" />
+          ) : variant === "super" ? null : (
+            <ArrowRight size={15} />
+          )}
+          {variant === "super" ? "Log in" : "Sign in"}
         </Button>
       </form>
 
@@ -469,4 +516,43 @@ function Control({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { type: "text" | "password" }) {
   return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
+}
+
+/** The friendly figures on the sign-in card's left: bars with faces, standing for the numbers inside. */
+function GateIllustration() {
+  const eye = (cx: number, cy: number, r = 13) => (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="#fff" />
+      <circle cx={cx + 2} cy={cy + 2} r={r * 0.45} fill="#3c3d44" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 400 420" className="h-full max-h-[460px] w-full" aria-hidden>
+      {/* arch */}
+      <path d="M170 400V180a95 95 0 0 1 190 0v220z" fill="#fbc3d9" />
+      {eye(265, 150, 30)}
+      {/* pill, sat on two legs */}
+      <rect x="40" y="95" width="170" height="64" rx="32" fill="#f45f7e" />
+      {eye(100, 80, 15)}
+      {eye(135, 80, 15)}
+      <rect x="85" y="159" width="26" height="241" fill="#f45f7e" transform="rotate(-9 98 159)" />
+      {/* cloud */}
+      <g fill="#80d0d6">
+        <circle cx="85" cy="270" r="48" />
+        <circle cx="50" cy="285" r="30" />
+        <circle cx="125" cy="285" r="32" />
+        <circle cx="85" cy="320" r="38" />
+        <rect x="60" y="320" width="22" height="80" />
+        <rect x="102" y="320" width="22" height="80" />
+      </g>
+      {eye(66, 262, 17)}
+      {eye(106, 262, 17)}
+      {/* ball */}
+      <circle cx="205" cy="330" r="75" fill="#3d9cf8" />
+      <rect x="170" y="380" width="22" height="20" fill="#3d9cf8" />
+      <rect x="215" y="380" width="22" height="20" fill="#3d9cf8" />
+      {eye(185, 305, 17)}
+      {eye(225, 305, 17)}
+    </svg>
+  );
 }

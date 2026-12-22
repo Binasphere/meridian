@@ -167,7 +167,7 @@ export function StatTile({
   tone?: "green";
 }) {
   return (
-    <Card className={cn("p-5", tone === "green" && "border-[#0a3d28] bg-[#0b4a32]")}>
+    <Card className={cn("p-5", tone === "green" && "adm-tile-green border-[#0a3d28] bg-[#0b4a32]")}>
       <span className={cn("adm-eyebrow", tone === "green" && "!text-[#9be0bf]")}>{label}</span>
       <div
         className={cn(

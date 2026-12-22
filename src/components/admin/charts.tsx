@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -117,13 +117,34 @@ export interface LineSeries {
  * in rather than assumed, because the same chart draws shillings and counts and
  * the two are written differently.
  */
+const baseSeriesColor = (index: number) => seriesColor(index);
+
+/** Violet and cyan, with a graphite and a rose for the third and fourth. */
+export const SMOOTH_COLORS = ["#7c5cff", "#22b8e8", "#1f2330", "#f472b6"] as const;
+
+/** A curve through the points with level tangents: smooth, and never overshoots the data. */
+function smoothPath(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return "";
+  let d = `M${pts[0]!.x},${pts[0]!.y}`;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const mid = (a.x + b.x) / 2;
+    d += ` C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}`;
+  }
+  return d;
+}
+
 export function LineChart({
   series,
   labels,
   format,
   height = 220,
   emptyMessage = "Nothing in this period.",
+  smooth = false,
 }: {
+  /** Smooth curves with a soft gradient under each, instead of straight segments. */
+  smooth?: boolean;
   series: LineSeries[];
   /** x-axis labels, one per point. */
   labels: string[];
@@ -133,6 +154,9 @@ export function LineChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
+  const gid = useId().replace(/:/g, "");
+  const seriesColor = (index: number) =>
+    smooth ? (SMOOTH_COLORS[index % SMOOTH_COLORS.length] as string) : baseSeriesColor(index);
 
   // Room for the y labels on the left and the x band underneath. The bottom
   // inset is part of the height rather than added to it, so the card never
@@ -227,19 +251,37 @@ export function LineChart({
             ) : null}
 
             {/* --- The lines -------------------------------------------- */}
+            {smooth ? (
+              <defs>
+                {series.map((line, index) => (
+                  <linearGradient key={line.id} id={`${gid}-${index}`} x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stopColor={seriesColor(index)} stopOpacity={0.28} />
+                    <stop offset="100%" stopColor={seriesColor(index)} stopOpacity={0} />
+                  </linearGradient>
+                ))}
+              </defs>
+            ) : null}
             {series.map((line, index) => {
               const color = seriesColor(index);
-              const d = line.values
-                .map((value, at) => `${at === 0 ? "M" : "L"}${x(at)},${y(value)}`)
-                .join(" ");
+              const pts = line.values.map((value, at) => ({ x: x(at), y: y(value) }));
+              const d = smooth
+                ? smoothPath(pts)
+                : pts.map((p, at) => `${at === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+              const base = pad.top + plotH;
 
               return (
                 <g key={line.id}>
+                  {smooth && pts.length > 1 ? (
+                    <path
+                      d={`${d} L${pts[pts.length - 1]!.x},${base} L${pts[0]!.x},${base} Z`}
+                      fill={`url(#${gid}-${index})`}
+                    />
+                  ) : null}
                   <path
                     d={d}
                     fill="none"
                     stroke={color}
-                    strokeWidth={2}
+                    strokeWidth={smooth ? 2.5 : 2}
                     strokeLinejoin="round"
                     strokeLinecap="round"
                   />
@@ -326,7 +368,7 @@ export function LineChart({
         <div style={{ height }} />
       )}
 
-      <Legend series={series} />
+      <Legend series={series} palette={smooth ? SMOOTH_COLORS : undefined} />
     </div>
   );
 }
@@ -339,7 +381,13 @@ export function LineChart({
  * Always present for two or more series; absent for one, where the title
  * already says what is plotted and a single swatch would just restate it.
  */
-export function Legend({ series }: { series: { id: string; label: string }[] }) {
+export function Legend({
+  series,
+  palette,
+}: {
+  series: { id: string; label: string }[];
+  palette?: readonly string[];
+}) {
   if (series.length < 2) return null;
 
   return (
@@ -349,7 +397,7 @@ export function Legend({ series }: { series: { id: string; label: string }[] }) 
           <span
             aria-hidden
             className="h-2.5 w-2.5 shrink-0"
-            style={{ background: seriesColor(index) }}
+            style={{ background: palette ? palette[index % palette.length] : seriesColor(index) }}
           />
           <span className="text-[12px] text-adm-ink-2">{line.label}</span>
         </li>

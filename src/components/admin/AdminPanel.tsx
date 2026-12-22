@@ -499,7 +499,7 @@ function Console({
         <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
           {/* Payment reminder hidden for now. {role !== "SESSION_MANAGER" ? <PaymentReminder /> : null} */}
           {view === "overview" ? (
-            <OverviewView state={overviewState} />
+            <OverviewView state={overviewState} variant={variant} />
           ) : view === "users" ? (
             <UsersView state={state} />
           ) : view === "withdrawals" ? (
