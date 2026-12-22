@@ -25,7 +25,7 @@ import { useTickets } from "./useTickets";
 import { Button, ToastHost } from "./ui";
 import { useAdmins } from "./useAdmins";
 import { useDeposits } from "./useDeposits";
-import { useOverview } from "./useOverview";
+import { OVERVIEW_RANGES, useOverview } from "./useOverview";
 import { useSessions } from "./useSessions";
 import { useSites } from "./useSites";
 import { useUsers } from "./useUsers";
@@ -469,6 +469,30 @@ function Console({
           ) : null}
 
           {view === "overview" ? <div className="flex-1" /> : null}
+
+          {view === "overview" ? (
+            <div
+              role="group"
+              aria-label="Time range"
+              className="flex overflow-hidden rounded-none border border-adm-line-strong"
+            >
+              {OVERVIEW_RANGES.map((range) => (
+                <button
+                  key={range}
+                  onClick={() => overviewState.setDays(range)}
+                  aria-pressed={overviewState.days === range}
+                  className={cn(
+                    "h-9 px-3 text-[12.5px] font-medium transition-colors",
+                    overviewState.days === range
+                      ? "bg-adm-accent-tint text-adm-accent-deep"
+                      : "bg-adm-surface text-adm-ink-3 hover:bg-adm-subtle hover:text-adm-ink",
+                  )}
+                >
+                  {range}d
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           <Button
             onClick={() => {

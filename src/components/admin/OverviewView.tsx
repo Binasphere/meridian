@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { SiteTotals } from "@/lib/admin/types";
 import { Badge, Card, CardHeader, Skeleton, StatTile } from "./ui";
 import { Donut, LineChart, TableView, seriesColor, type LineSeries } from "./charts";
-import { OVERVIEW_RANGES, type OverviewState } from "./useOverview";
+import type { OverviewState } from "./useOverview";
 
 /**
  * Overview — the platform, and how the two products compare.
@@ -33,7 +33,7 @@ export function OverviewView({
   variant?: "standard" | "super";
 }) {
   const smooth = variant === "super";
-  const { sites, daily, days, setDays, loading, error } = state;
+  const { sites, daily, days, loading, error } = state;
 
   const totals = useMemo(() => {
     if (!sites) return null;
@@ -122,32 +122,6 @@ export function OverviewView({
           <p className="text-[13px] text-adm-neg">{error}</p>
         </Card>
       ) : null}
-
-      {/* --- The filter row. One row, above everything it scopes. -------- */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span />
-        <div
-          role="group"
-          aria-label="Time range"
-          className="flex border border-adm-line-strong"
-        >
-          {OVERVIEW_RANGES.map((range) => (
-            <button
-              key={range}
-              onClick={() => setDays(range)}
-              aria-pressed={days === range}
-              className={cn(
-                "px-3 py-1.5 text-[12.5px] font-medium transition-colors",
-                days === range
-                  ? "bg-adm-accent-tint text-adm-accent-deep"
-                  : "bg-adm-surface text-adm-ink-3 hover:bg-adm-subtle hover:text-adm-ink",
-              )}
-            >
-              {range}d
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* --- The headline figures ---------------------------------------- */}
       {totals && inRange ? (
