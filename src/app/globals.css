@@ -231,7 +231,7 @@
 }
 
 /* ==========================================================================
-   Skin: promax  (candixfx.com, barsfx.com)
+   Skin: promax  (every domain)
    ==========================================================================
 
    Stamped on <html> by SKIN_BOOT_SCRIPT (lib/sites.ts). Modelled on the
@@ -669,4 +669,52 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   Super admin  (/superadmin on candixfx.com)
+   ==========================================================================
+
+   Same console, a deliberately different room: warm ivory canvas, an aubergine
+   sidebar, a violet accent, and soft corners where /admin is square. Tokens are
+   re-pointed on the root element, so every `adm-*` utility follows. Unlayered
+   on purpose so the corner rules beat Tailwind's `rounded-none` utility. */
+
+.adm-root[data-variant="super"] {
+  --color-adm-canvas: #f7f4ee;
+  --color-adm-surface: #ffffff;
+  --color-adm-raise: #faf8f3;
+  --color-adm-subtle: #f1ede4;
+  --color-adm-line: #e7e1d3;
+  --color-adm-line-strong: #d6cdb8;
+
+  --color-adm-nav: #1d1530;
+  --color-adm-nav-raise: #2a1f45;
+  --color-adm-nav-line: #392c5a;
+  --color-adm-nav-ink: #f5f1ff;
+  --color-adm-nav-ink-2: #cbc2e6;
+  --color-adm-nav-ink-3: #9f94c4;
+  --color-adm-nav-accent: #c4b0ff;
+
+  --color-adm-ink: #1b1530;
+  --color-adm-ink-2: #4a4262;
+  --color-adm-ink-3: #675e80;
+  --color-adm-ink-4: #a49cba;
+
+  --color-adm-accent: #6d3fd1;
+  --color-adm-accent-deep: #4f2aa3;
+  --color-adm-accent-tint: #f0eafc;
+  --color-adm-accent-line: #d9cbf7;
+}
+
+.adm-root[data-variant="super"] .adm-card {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(29, 21, 48, 0.05), 0 8px 24px -16px rgba(29, 21, 48, 0.18);
+}
+.adm-root[data-variant="super"] .rounded-none {
+  border-radius: 9px;
+}
+.adm-root[data-variant="super"] ::-webkit-scrollbar-thumb {
+  background: #d3c9b4;
+  background-clip: content-box;
 }

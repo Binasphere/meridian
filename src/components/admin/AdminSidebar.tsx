@@ -164,9 +164,15 @@ export function AdminSidebar({
   liveNow,
   projectRef,
   role,
+  variant = "standard",
+  scopeLabel = null,
   onSignOut,
   onClose,
 }: {
+  /** "super" is /superadmin: all domains, plus the Admins view. */
+  variant?: "standard" | "super";
+  /** The sites this console covers, or null for all of them. */
+  scopeLabel?: string | null;
   view: AdminView;
   onNavigate: (view: AdminView) => void;
   /** Decides which nav items exist at all. */
@@ -200,9 +206,11 @@ export function AdminSidebar({
           </span>
           <div className="leading-tight">
             <div className="text-[13.5px] font-semibold tracking-[-0.01em] text-adm-nav-ink">
-              Admin console
+              {variant === "super" ? "Super admin" : "Admin console"}
             </div>
-            <div className="text-[11px] text-adm-nav-ink-3">All domains</div>
+            <div className="text-[11px] text-adm-nav-ink-3">
+              {scopeLabel ?? "All domains"}
+            </div>
           </div>
         </div>
 
@@ -226,7 +234,10 @@ export function AdminSidebar({
             // features that do not exist yet, which is worth showing. A view
             // this role may never open is not a roadmap, it is a locked door,
             // and drawing one only invites someone to rattle it.
-            (item) => !item.needs || roleCan(role, item.needs),
+            (item) =>
+              (!item.needs || roleCan(role, item.needs)) &&
+              // Admin accounts are platform-wide: superadmin only.
+              (item.id !== "admins" || variant === "super"),
           ).map((item) => {
             const active = item.id === view;
             const Icon = item.icon;

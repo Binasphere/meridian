@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Menu, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { adminFetch, setAdminToken } from "@/lib/admin/client";
 import type { AdminAccount, SiteTotals } from "@/lib/admin/types";
 import { roleCan } from "@/lib/admin/types";
+import { adminScopeIds, siteName } from "@/lib/sites";
 import { AdminSidebar, visibleViews, type AdminView } from "./AdminSidebar";
 import { AdminsView } from "./AdminsView";
 import { DepositsView } from "./DepositsView";
@@ -97,7 +98,21 @@ const VIEW_META: Record<AdminView, { title: string; description: string }> = {
 
 type Phase = "checking" | "setup" | "locked" | "open";
 
-export function AdminPanel({ projectRef }: { projectRef: string | null }) {
+/**
+ * `variant="standard"` is `/admin`: scoped to the sites sharing this domain's
+ * admin group (see `adminScopeIds`). `variant="super"` is `/superadmin`: every
+ * domain, in its own look. Scoping is frontend-only for now — the backend still
+ * answers for all domains.
+ */
+export type AdminVariant = "standard" | "super";
+
+export function AdminPanel({
+  projectRef,
+  variant = "standard",
+}: {
+  projectRef: string | null;
+  variant?: AdminVariant;
+}) {
   const [phase, setPhase] = useState<Phase>("checking");
   const [missing, setMissing] = useState<string[]>([]);
   const [needsBootstrap, setNeedsBootstrap] = useState(false);
@@ -152,16 +167,27 @@ export function AdminPanel({ projectRef }: { projectRef: string | null }) {
   }, [probe]);
 
   if (phase === "checking") {
-    return <div className="adm-root min-h-dvh" />;
+    return <div className="adm-root min-h-dvh" data-variant={variant} />;
   }
   if (phase === "setup") {
-    return <SetupNotice missing={missing} />;
+    return (
+      <div className="adm-root" data-variant={variant}>
+        <SetupNotice missing={missing} />
+      </div>
+    );
+  }
+
+  // /superadmin is for super admins only; any other signed-in account gets a
+  // plain refusal rather than a console that would 403 on every call.
+  if (phase === "open" && variant === "super" && me?.role !== "SUPER_ADMIN") {
+    return <NotSuper onSignOut={() => { setAdminToken(null); setMe(null); setPhase("locked"); }} />;
   }
 
   return phase === "open" ? (
     <ToastHost>
       <Console
         projectRef={projectRef}
+        variant={variant}
         me={me}
         onSignedOut={() => {
           setMe(null);
@@ -171,11 +197,31 @@ export function AdminPanel({ projectRef }: { projectRef: string | null }) {
     </ToastHost>
   ) : (
     <SignInGate
+      variant={variant}
       needsBootstrap={needsBootstrap}
       // Re-probe rather than assuming: the sign-in handed us a token, and this
       // is what turns it into a name and a role without a second source.
       onUnlock={() => void probe()}
     />
+  );
+}
+
+function NotSuper({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <div
+      className="adm-root flex min-h-dvh items-center justify-center px-5 py-10"
+      data-variant="super"
+    >
+      <div className="adm-card w-full max-w-[400px] p-6">
+        <h1 className="text-[17px] font-semibold text-adm-ink">Super admins only</h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-adm-ink-3">
+          This account can use /admin, but not this page.
+        </p>
+        <Button onClick={onSignOut} className="mt-4">
+          Sign in with another account
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -215,14 +261,20 @@ function SetupNotice({ missing }: { missing: string[] }) {
 
 function Console({
   projectRef,
+  variant,
   me,
   onSignedOut,
 }: {
   projectRef: string | null;
+  variant: AdminVariant;
   me: AdminAccount | null;
   onSignedOut: () => void;
 }) {
   const role = me?.role ?? null;
+  const isSuper = variant === "super";
+  // Null means every domain. Computed once: the host cannot change under a
+  // mounted console.
+  const scope = useMemo(() => (isSuper ? null : adminScopeIds()), [isSuper]);
   const canSeeMoney = roleCan(role, "finance");
 
   // The first view this role is allowed to open. A session manager landing on
@@ -249,7 +301,7 @@ function Console({
    * to one product and then saw the other product's payout queue would act on
    * the wrong customer.
    */
-  const [site, setSite] = useState<string | null>(null);
+  const [site, setSite] = useState<string | null>(() => scope?.[0] ?? null);
 
   const state = useUsers(handleUnauthorised, canSeeMoney, site);
   const withdrawalsState = useWithdrawals(handleUnauthorised, canSeeMoney, site);
@@ -261,8 +313,28 @@ function Console({
     site,
   );
   const adminsState = useAdmins(handleUnauthorised);
-  const sitesState = useSites(handleUnauthorised);
-  const overviewState = useOverview(handleUnauthorised, canSeeMoney);
+  const allSites = useSites(handleUnauthorised);
+  const allOverview = useOverview(handleUnauthorised, canSeeMoney);
+
+  // Narrow the domain-wide figures to this console's sites.
+  const sitesState = useMemo(
+    () =>
+      scope
+        ? { ...allSites, sites: allSites.sites?.filter((s) => scope.includes(s.id)) ?? null }
+        : allSites,
+    [allSites, scope],
+  );
+  const overviewState = useMemo(
+    () =>
+      scope
+        ? {
+            ...allOverview,
+            sites: allOverview.sites?.filter((s) => scope.includes(s.id)) ?? null,
+            daily: allOverview.daily?.filter((d) => scope.includes(d.site)) ?? null,
+          }
+        : allOverview,
+    [allOverview, scope],
+  );
 
   const pendingWithdrawals =
     withdrawalsState.withdrawals?.filter((w) => w.status === "PENDING").length ??
@@ -287,7 +359,10 @@ function Console({
   const meta = VIEW_META[view];
 
   return (
-    <div className="adm-root min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div
+      className="adm-root min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]"
+      data-variant={variant}
+    >
       {/* --- Sidebar: fixed on desktop, a drawer below `lg` ---------------- */}
       <aside className="sticky top-0 hidden h-dvh lg:block">
         <AdminSidebar
@@ -298,6 +373,8 @@ function Console({
           liveNow={liveNow}
           projectRef={projectRef}
           role={role}
+          variant={variant}
+          scopeLabel={scope ? scope.map((id) => siteName(id)).join(" + ") : null}
           onSignOut={() => void signOut()}
         />
       </aside>
@@ -318,6 +395,8 @@ function Console({
               liveNow={liveNow}
               projectRef={projectRef}
               role={role}
+              variant={variant}
+              scopeLabel={scope ? scope.map((id) => siteName(id)).join(" + ") : null}
               onSignOut={() => void signOut()}
               onClose={() => setMenuOpen(false)}
             />
@@ -364,6 +443,9 @@ function Console({
             <SiteFilter
               value={site}
               sites={sitesState.sites}
+              // A scoped console has no "all domains" — the server would
+              // return domains this console does not cover.
+              allowAll={!scope}
               onChange={setSite}
             />
           ) : null}
@@ -438,10 +520,12 @@ function Console({
 function SiteFilter({
   value,
   sites,
+  allowAll,
   onChange,
 }: {
   value: string | null;
   sites: SiteTotals[] | null;
+  allowAll: boolean;
   onChange: (site: string | null) => void;
 }) {
   if (!sites || sites.length < 2) return null;
@@ -459,7 +543,7 @@ function SiteFilter({
           value && "border-adm-accent-line bg-adm-accent-tint text-adm-accent-deep",
         )}
       >
-        <option value="">All domains</option>
+        {allowAll ? <option value="">All domains</option> : null}
         {sites.map((site) => (
           <option key={site.id} value={site.id}>
             {site.name}

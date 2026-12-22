@@ -27,9 +27,11 @@ import { Button, Card } from "./ui";
 type Mode = "signin" | "bootstrap";
 
 export function SignInGate({
+  variant = "standard",
   needsBootstrap,
   onUnlock,
 }: {
+  variant?: "standard" | "super";
   /** True when the console has no super admin yet and one can still be made. */
   needsBootstrap: boolean;
   onUnlock: () => void;
@@ -37,7 +39,10 @@ export function SignInGate({
   const [mode, setMode] = useState<Mode>(needsBootstrap ? "bootstrap" : "signin");
 
   return (
-    <div className="adm-root flex min-h-dvh items-center justify-center px-5 py-10">
+    <div
+      className="adm-root flex min-h-dvh items-center justify-center px-5 py-10"
+      data-variant={variant}
+    >
       <div className="w-full max-w-[380px]">
         {/* Unbranded, matching the sidebar: the console spans every domain, so
             naming it after one product is wrong before you have even signed
@@ -51,9 +56,11 @@ export function SignInGate({
           </span>
           <div className="leading-tight">
             <div className="text-[14px] font-semibold tracking-[-0.01em] text-adm-ink">
-              Admin console
+              {variant === "super" ? "Super admin" : "Admin console"}
             </div>
-            <div className="text-[12px] text-adm-ink-3">All domains</div>
+            <div className="text-[12px] text-adm-ink-3">
+              {variant === "super" ? "Every domain" : "Your domains"}
+            </div>
           </div>
         </div>
 

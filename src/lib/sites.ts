@@ -31,7 +31,14 @@ export interface Site {
   primary: boolean;
   /** Defaults to "classic" when omitted. */
   skin?: Skin;
+  /**
+   * Which `/admin` console covers this site. Two consoles for now: group "a"
+   * (Venti + Candix) and group "b" (Bars + Zbar). `/superadmin` sees both.
+   */
+  adminGroup: AdminGroup;
 }
+
+export type AdminGroup = "a" | "b";
 
 export const SITES: readonly Site[] = [
   {
@@ -39,6 +46,8 @@ export const SITES: readonly Site[] = [
     origin: "https://ventitradingfx.com",
     name: "Venti",
     primary: true,
+    skin: "promax",
+    adminGroup: "a",
   },
   {
     id: "candix",
@@ -46,6 +55,7 @@ export const SITES: readonly Site[] = [
     name: "Candix FX",
     primary: false,
     skin: "promax",
+    adminGroup: "a",
   },
   {
     id: "barsfx",
@@ -53,48 +63,15 @@ export const SITES: readonly Site[] = [
     name: "Bars FX",
     primary: false,
     skin: "promax",
+    adminGroup: "b",
   },
   {
     id: "zbarfx",
     origin: "https://zbarfx.com",
     name: "Zbar FX",
     primary: false,
-  },
-  {
-    id: "petatrader",
-    origin: "https://petatrader.com",
-    name: "Peta Trader",
-    primary: false,
-  },
-  {
-    id: "metaderiv",
-    origin: "https://metaderiv.com",
-    name: "Meta Deriv",
-    primary: false,
-  },
-  {
-    id: "derivmax",
-    origin: "https://derivmax.com",
-    name: "Deriv Max",
-    primary: false,
-  },
-  {
-    id: "polloptions",
-    origin: "https://polloptions.com",
-    name: "Poll Options",
-    primary: false,
-  },
-  {
-    id: "donorsarena",
-    origin: "https://donorsarena.com",
-    name: "Donors Arena",
-    primary: false,
-  },
-  {
-    id: "nexdonfund",
-    origin: "https://nexdonfund.com",
-    name: "Nexdon Fund",
-    primary: false,
+    skin: "promax",
+    adminGroup: "b",
   },
 ];
 
@@ -145,6 +122,24 @@ export function siteHost(site: Site): string {
 
 export function siteById(id: string | null | undefined): Site | null {
   return SITES.find((site) => site.id === id) ?? null;
+}
+
+/**
+ * The site ids a `/admin` console on this browser's domain may show: the sites
+ * sharing the current site's admin group. Frontend scoping only — the backend
+ * still returns every domain, so this narrows what the console asks for and
+ * renders, it is not an access control.
+ */
+export function adminScopeIds(): string[] {
+  const group = currentSite().adminGroup;
+  return SITES.filter((site) => site.adminGroup === group).map((site) => site.id);
+}
+
+/** Whether this browser is on the host that serves `/superadmin`. */
+export function isSuperadminHost(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname.replace(/^www\./i, "");
+  return host === "localhost" || host === "candixfx.com";
 }
 
 /** The product's name for display, falling back to the raw id. */
