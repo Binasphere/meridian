@@ -775,3 +775,33 @@
   background: transparent;
   padding: 0;
 }
+
+/* --- Sign-in illustration: bob, blink, look around ------------------------- */
+.gi-bob {
+  animation: gi-bob 3.6s ease-in-out infinite alternate;
+}
+.gi-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gi-blink 4s infinite;
+}
+.gi-pupil {
+  animation: gi-look 5s ease-in-out infinite;
+}
+@keyframes gi-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-9px); }
+}
+@keyframes gi-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.08); }
+}
+@keyframes gi-look {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(5px, -3px); }
+  50% { transform: translate(-5px, 1px); }
+  75% { transform: translate(3px, 4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-bob, .gi-blink, .gi-pupil { animation: none; }
+}

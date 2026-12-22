@@ -50,9 +50,6 @@ export function SignInGate({
             <GateIllustration />
           </div>
           <div className="mx-auto flex w-full max-w-[460px] flex-col justify-center bg-white px-7 py-10 sm:px-10">
-            <div className="mx-auto mb-8 grid h-9 w-9 place-items-center rounded-lg bg-black text-white">
-              <ShieldCheck size={17} />
-            </div>
             {mode === "bootstrap" ? (
               <BootstrapCard onDone={onUnlock} onCancel={() => setMode("signin")} />
             ) : (
@@ -518,41 +515,66 @@ function Control({
   return type === "password" ? <PasswordInput {...props} /> : <input type={type} {...props} />;
 }
 
-/** The friendly figures on the sign-in card's left: bars with faces, standing for the numbers inside. */
+/**
+ * The friendly figures on the sign-in's left: bars with faces, standing for the
+ * numbers inside. They bob, blink and look around (CSS in globals.css; still
+ * under `prefers-reduced-motion`).
+ */
 function GateIllustration() {
-  const eye = (cx: number, cy: number, r = 13) => (
-    <g>
-      <circle cx={cx} cy={cy} r={r} fill="#fff" />
-      <circle cx={cx + 2} cy={cy + 2} r={r * 0.45} fill="#3c3d44" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 400 420" className="h-full max-h-[460px] w-full" aria-hidden>
-      {/* arch */}
-      <path d="M170 400V180a95 95 0 0 1 190 0v220z" fill="#fbc3d9" />
-      {eye(265, 150, 30)}
-      {/* pill, sat on two legs */}
-      <rect x="40" y="95" width="170" height="64" rx="32" fill="#f45f7e" />
-      {eye(100, 80, 15)}
-      {eye(135, 80, 15)}
-      <rect x="85" y="159" width="26" height="241" fill="#f45f7e" transform="rotate(-9 98 159)" />
-      {/* cloud */}
-      <g fill="#80d0d6">
-        <circle cx="85" cy="270" r="48" />
-        <circle cx="50" cy="285" r="30" />
-        <circle cx="125" cy="285" r="32" />
-        <circle cx="85" cy="320" r="38" />
-        <rect x="60" y="320" width="22" height="80" />
-        <rect x="102" y="320" width="22" height="80" />
+  let n = 0;
+  const eye = (cx: number, cy: number, r = 13) => {
+    const k = n++;
+    return (
+      <g className="gi-blink" style={{ animationDelay: `${(k * 0.7) % 4}s` }}>
+        <circle cx={cx} cy={cy} r={r} fill="#fff" />
+        <circle
+          className="gi-pupil"
+          style={{ animationDelay: `${(k * 0.5) % 3}s` }}
+          cx={cx + 2}
+          cy={cy + 2}
+          r={r * 0.45}
+          fill="#3c3d44"
+        />
       </g>
-      {eye(66, 262, 17)}
-      {eye(106, 262, 17)}
-      {/* ball */}
-      <circle cx="205" cy="330" r="75" fill="#3d9cf8" />
-      <rect x="170" y="380" width="22" height="20" fill="#3d9cf8" />
-      <rect x="215" y="380" width="22" height="20" fill="#3d9cf8" />
-      {eye(185, 305, 17)}
-      {eye(225, 305, 17)}
+    );
+  };
+  return (
+    <svg
+      viewBox="0 0 400 420"
+      preserveAspectRatio="xMidYMax meet"
+      className="w-full"
+      style={{ height: "min(86vh, 820px)" }}
+      aria-hidden
+    >
+      <g className="gi-bob" style={{ animationDuration: "4.2s" }}>
+        <path d="M170 400V180a95 95 0 0 1 190 0v220z" fill="#fbc3d9" />
+        {eye(265, 150, 30)}
+      </g>
+      <g className="gi-bob" style={{ animationDuration: "3.4s", animationDelay: "-1s" }}>
+        <rect x="85" y="159" width="26" height="241" fill="#f45f7e" transform="rotate(-9 98 159)" />
+        <rect x="40" y="95" width="170" height="64" rx="32" fill="#f45f7e" />
+        {eye(100, 127, 15)}
+        {eye(135, 127, 15)}
+      </g>
+      <g className="gi-bob" style={{ animationDuration: "3.8s", animationDelay: "-2s" }}>
+        <g fill="#80d0d6">
+          <circle cx="85" cy="270" r="48" />
+          <circle cx="50" cy="285" r="30" />
+          <circle cx="125" cy="285" r="32" />
+          <circle cx="85" cy="320" r="38" />
+          <rect x="60" y="320" width="22" height="80" />
+          <rect x="102" y="320" width="22" height="80" />
+        </g>
+        {eye(66, 262, 17)}
+        {eye(106, 262, 17)}
+      </g>
+      <g className="gi-bob" style={{ animationDuration: "3s", animationDelay: "-0.5s" }}>
+        <circle cx="205" cy="330" r="75" fill="#3d9cf8" />
+        <rect x="170" y="380" width="22" height="20" fill="#3d9cf8" />
+        <rect x="215" y="380" width="22" height="20" fill="#3d9cf8" />
+        {eye(185, 305, 17)}
+        {eye(225, 305, 17)}
+      </g>
     </svg>
   );
 }
