@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
+  ChevronRight,
   Loader2,
   Search,
   SlidersHorizontal,
@@ -321,7 +322,9 @@ function UserRow({
   }) => Promise<{ ok: true } | { ok: false; reason: string }>;
 }) {
   return (
-    <li className="flex flex-col gap-3 px-1 py-3.5 transition-colors hover:bg-adm-subtle/60 sm:px-2 lg:flex-row lg:items-center lg:gap-4">
+    <li
+      onClick={onOpen}
+      className="group flex cursor-pointer flex-col gap-3 px-1 py-3.5 transition-colors hover:bg-adm-accent-tint/70 sm:px-2 lg:flex-row lg:items-center lg:gap-4">
       <button
         type="button"
         onClick={onOpen}
@@ -358,7 +361,11 @@ function UserRow({
         })}
       </Cell>
 
-      <div className="flex flex-col gap-2 lg:w-[164px] lg:items-end">
+      <div
+        // The controls act on their own; pressing one must not also open the panel.
+        onClick={(event) => event.stopPropagation()}
+        className="flex cursor-default flex-col gap-2 lg:w-[164px] lg:items-end"
+      >
         <div className="flex items-center justify-between gap-2 lg:justify-end">
           <span className="adm-eyebrow lg:hidden">Live tier</span>
           <div className="flex items-center gap-2">
@@ -378,6 +385,14 @@ function UserRow({
         ) : null}
         <ResetPasswordControl userId={user.id} name={user.username || "this customer"} />
       </div>
+
+      <span
+        aria-hidden
+        className="hidden items-center gap-0.5 text-[12px] font-medium text-adm-ink-4 transition-colors group-hover:text-adm-accent lg:flex"
+      >
+        Open
+        <ChevronRight size={15} />
+      </span>
     </li>
   );
 }

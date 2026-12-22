@@ -81,9 +81,14 @@ export function UserPanel({
 
 function Stat({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
   return (
-    <div className="adm-card px-3.5 py-3">
-      <div className="adm-eyebrow">{label}</div>
-      <div className={cn("tnum mt-1 text-[16px] font-semibold", muted ? "text-adm-ink-3" : "text-adm-ink")}>
+    <div
+      className={cn(
+        "adm-card px-3.5 py-3",
+        muted ? "" : "!border-[#0a3d28] !bg-[#0b4a32]",
+      )}
+    >
+      <div className={cn("adm-eyebrow", !muted && "!text-[#9be0bf]")}>{label}</div>
+      <div className={cn("tnum mt-1 text-[16px] font-semibold", muted ? "text-adm-ink-3" : "text-white")}>
         {value}
       </div>
     </div>
@@ -93,8 +98,8 @@ function Stat({ label, value, muted }: { label: string; value: string; muted?: b
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="adm-eyebrow mb-2">{title}</h3>
-      <div className="adm-card space-y-3 p-4">{children}</div>
+      <h3 className="adm-eyebrow mb-2 !text-adm-accent-deep">{title}</h3>
+      <div className="adm-card space-y-3 border-t-2 !border-t-adm-accent p-4">{children}</div>
     </section>
   );
 }
@@ -197,7 +202,7 @@ function CreditDeposit({ user, onChanged }: { user: AdminUser; onChanged: () => 
 
       {confirming ? (
         <div className="flex items-center gap-2">
-          <Button variant="primary" disabled={busy} onClick={() => void credit()}>
+          <Button variant="success" disabled={busy} onClick={() => void credit()}>
             {busy ? <Loader2 size={14} className="animate-spin" /> : null}
             Confirm: credit {formatMoney(minor, { currency: "KSh" })} to {name}
           </Button>
@@ -206,7 +211,7 @@ function CreditDeposit({ user, onChanged }: { user: AdminUser; onChanged: () => 
           </Button>
         </div>
       ) : (
-        <Button variant="primary" disabled={!ready} onClick={() => setConfirming(true)}>
+        <Button variant="success" disabled={!ready} onClick={() => setConfirming(true)}>
           Credit account
         </Button>
       )}

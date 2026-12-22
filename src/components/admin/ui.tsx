@@ -71,7 +71,7 @@ export function CardHeader({
 // Button
 // ---------------------------------------------------------------------------
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "success" | "accent";
 
 const VARIANTS: Record<Variant, string> = {
   // Near-black rather than the accent blue. On a light console the blue is
@@ -81,6 +81,9 @@ const VARIANTS: Record<Variant, string> = {
   secondary:
     "bg-adm-surface text-adm-ink-2 border border-adm-line-strong hover:bg-adm-subtle hover:text-adm-ink",
   ghost: "text-adm-ink-3 hover:bg-adm-subtle hover:text-adm-ink",
+  // Money-in actions: crediting, approving.
+  success: "bg-[#0f6b45] text-white hover:bg-[#0b5636]",
+  accent: "bg-adm-accent text-white hover:bg-adm-accent-deep",
 };
 
 export function Button({
@@ -164,18 +167,25 @@ export function StatTile({
   tone?: "green";
 }) {
   return (
-    <Card className={cn("p-5", tone === "green" && "border-[#bfe3d0] bg-[#eaf7f0]")}>
-      <span className={cn("adm-eyebrow", tone === "green" && "text-adm-pos")}>{label}</span>
+    <Card className={cn("p-5", tone === "green" && "border-[#0a3d28] bg-[#0b4a32]")}>
+      <span className={cn("adm-eyebrow", tone === "green" && "!text-[#9be0bf]")}>{label}</span>
       <div
         className={cn(
           "mt-3 text-[28px] font-semibold leading-none tracking-[-0.025em] text-adm-ink",
-          tone === "green" && "text-adm-pos",
+          tone === "green" && "!text-white",
         )}
       >
         {value}
       </div>
       {hint ? (
-        <div className="mt-2.5 text-[12.5px] leading-snug text-adm-ink-3">{hint}</div>
+        <div
+          className={cn(
+            "mt-2.5 text-[12.5px] leading-snug text-adm-ink-3",
+            tone === "green" && "!text-[#b7e8d0]",
+          )}
+        >
+          {hint}
+        </div>
       ) : null}
     </Card>
   );
