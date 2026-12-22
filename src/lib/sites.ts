@@ -46,7 +46,6 @@ export const SITES: readonly Site[] = [
     origin: "https://ventitradingfx.com",
     name: "Venti",
     primary: true,
-    skin: "promax",
     adminGroup: "a",
   },
   {
@@ -70,7 +69,6 @@ export const SITES: readonly Site[] = [
     origin: "https://zbarfx.com",
     name: "Zbar FX",
     primary: false,
-    skin: "promax",
     adminGroup: "b",
   },
 ];
