@@ -225,6 +225,10 @@ export function OverviewView({
         </div>
       </Card>
 
+      {/* The donut breakdown is left out of the super console, which keeps
+          to the line chart and the domains table. */}
+      {smooth ? null : (
+        <>
       {/* --- Per-domain breakdown ---------------------------------------- */}
       <Card>
         <CardHeader
@@ -282,6 +286,9 @@ export function OverviewView({
           )}
         </div>
       </Card>
+
+        </>
+      )}
 
       {/* --- The domains themselves -------------------------------------- */}
       {sites ? <SitesSummary sites={sites} /> : null}
