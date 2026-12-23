@@ -53,25 +53,25 @@ export function MarketHeader({
   return (
     <div className="shrink-0 border-b border-line">
       {/* --- Market + price ------------------------------------------------ */}
-      <div className="relative flex h-12 items-center gap-3 px-3 sm:h-14 sm:px-4">
+      <div className="relative flex h-9 items-center gap-2 px-3 sm:h-10 sm:px-4">
         <button
           onClick={() => setOpen(!open)}
           aria-label="Change market"
           aria-expanded={open}
           className={cn(
-            "flex h-10 min-w-0 items-center gap-2 border px-2.5 text-left transition-colors",
+            "flex h-7 min-w-0 items-center gap-1.5 border px-2 text-left transition-colors",
             open
               ? "border-accent bg-surface-1"
               : "border-line bg-surface-1 hover:border-line-strong",
           )}
         >
-          <CoinIcon short={spec.short} size={22} />
-          <h1 className="truncate text-[14px] font-semibold tracking-tight text-ink">
+          <CoinIcon short={spec.short} size={16} />
+          <h1 className="truncate text-[12.5px] font-semibold tracking-tight text-ink">
             {spec.short}/USD
           </h1>
           <ChevronDown
             className={cn(
-              "h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform",
+              "h-3 w-3 shrink-0 text-ink-muted transition-transform",
               open && "rotate-180",
             )}
             aria-hidden
@@ -82,7 +82,7 @@ export function MarketHeader({
           <LivePrice price={tick?.mid ?? null} precision={spec.precision} />
           <span
             className={cn(
-              "tnum font-mono text-[11.5px] font-medium",
+              "tnum font-mono text-[10.5px] font-medium",
               change > 0 ? "text-up" : change < 0 ? "text-down" : "text-ink-faint",
             )}
           >
@@ -104,7 +104,7 @@ export function MarketHeader({
       </div>
 
       {/* --- Interval + style ------------------------------------------------ */}
-      <div className="flex h-9 items-center gap-1 border-t border-line px-2 sm:h-10 sm:px-3">
+      <div className="flex h-8 items-center gap-1 border-t border-line px-2 sm:px-3">
         <div role="tablist" aria-label="Candle interval" className="flex items-center gap-1">
           {RESOLUTION_OPTIONS.map((option) => {
             const active = option.value === resolution;
@@ -115,7 +115,7 @@ export function MarketHeader({
                 aria-selected={active}
                 onClick={() => onResolutionChange(option.value)}
                 className={cn(
-                  "tnum h-7 min-w-[38px] border px-2 font-mono text-[12px] transition-colors",
+                  "tnum h-6 min-w-[34px] border px-1.5 font-mono text-[11.5px] transition-colors",
                   active
                     ? "border-line-strong bg-surface-1 font-semibold text-ink"
                     : "border-transparent text-ink-muted hover:text-ink",
@@ -144,13 +144,13 @@ export function MarketHeader({
                 title={label}
                 onClick={() => onChartStyleChange(value)}
                 className={cn(
-                  "grid h-7 w-8 place-items-center border transition-colors",
+                  "grid h-6 w-7 place-items-center border transition-colors",
                   active
                     ? "border-line-strong bg-surface-1 text-ink"
                     : "border-transparent text-ink-muted hover:text-ink",
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden />
+                <Icon className="h-3.5 w-3.5" aria-hidden />
               </button>
             );
           })}
@@ -209,7 +209,7 @@ function MarketPicker({
       role="dialog"
       aria-label="Markets"
       className={cn(
-        "rise-in absolute left-3 top-[46px] z-40 flex flex-col sm:left-4 sm:top-[52px]",
+        "rise-in absolute left-3 top-[34px] z-40 flex flex-col sm:left-4 sm:top-[38px]",
         "h-[min(460px,62dvh)] w-[min(360px,calc(100vw-24px))]",
         "border border-line bg-surface-1 shadow-[0_12px_32px_-8px_rgba(8,12,24,0.28)]",
       )}
@@ -253,7 +253,7 @@ function LivePrice({
 }) {
   if (price === null) {
     return (
-      <div className="tnum shrink-0 font-mono text-[20px] text-ink-faint sm:text-[24px]">
+      <div className="tnum shrink-0 font-mono text-[15px] text-ink-faint sm:text-[17px]">
         —
       </div>
     );
@@ -263,7 +263,7 @@ function LivePrice({
   const cut = Math.max(0, text.length - 2);
 
   return (
-    <div className="tnum shrink-0 font-mono text-[20px] font-medium leading-none tracking-tight sm:text-[24px]">
+    <div className="tnum shrink-0 font-mono text-[15px] font-medium leading-none tracking-tight sm:text-[17px]">
       <span className="text-ink-secondary">{text.slice(0, cut)}</span>
       <span className="text-ink">{text.slice(cut)}</span>
     </div>

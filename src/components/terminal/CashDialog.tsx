@@ -39,7 +39,7 @@ import { Spinner } from "@/components/ui/Spinner";
 // suggestion nobody asked for, and the one it makes loudest is always the
 // largest. What the customer needs instead is the two numbers that bound the
 // field, stated plainly under it.
-const MIN_DEPOSIT = 10_000n; // KSh 100
+const MIN_DEPOSIT = 20_000n; // KSh 200
 // KSh 250,000 — M-Pesa's own per-transaction ceiling, so this is the rail's
 // limit rather than a house rule. A larger deposit is two pushes.
 const MAX_DEPOSIT = 25_000_000n;

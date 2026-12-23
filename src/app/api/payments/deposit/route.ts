@@ -22,7 +22,7 @@ import {
 
 export const runtime = "nodejs";
 
-const MIN_DEPOSIT_MINOR = 10_000n; // KSh 100, matching the dialog.
+const MIN_DEPOSIT_MINOR = 20_000n; // KSh 200, matching the dialog.
 const MAX_DEPOSIT_MINOR = 25_000_000n; // KSh 250,000 — M-Pesa's per-transaction ceiling.
 
 /**
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (amountMinor < MIN_DEPOSIT_MINOR) {
-    return NextResponse.json({ error: "Minimum deposit is KSh 100" }, { status: 400 });
+    return NextResponse.json({ error: "Minimum deposit is KSh 200" }, { status: 400 });
   }
   if (amountMinor > MAX_DEPOSIT_MINOR) {
     return NextResponse.json(
